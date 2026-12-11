@@ -712,6 +712,33 @@ export function mountParallaxReportEngine() {
       scrollCue.style.opacity = clamp(1 - _state.smoothScroll / 160, 0, 1).toFixed(2);
     }
 
+    const isMobileFlow = window.innerWidth <= 780;
+    if (isMobileFlow) {
+      // 移动端采用原生流式纵滑 + 原生触控横滑，不劫持滚动或改变正文透明度
+      if (!reducedMotion && marqueeRows.length && !_state.marqueePaused) {
+        marqueeRows.forEach((row, idx) => {
+          const track = row.querySelector('.nbp-marquee-track');
+          if (!track) return;
+          const half = track.scrollWidth / 2;
+          if (half <= 0) return;
+          const dir = parseFloat(row.dataset.nbpMarquee || '-1');
+          const step = 0.36 * dir;
+          if (idx === 0) {
+            _state.marqueeOffsetA += step;
+            if (_state.marqueeOffsetA <= -half) _state.marqueeOffsetA += half;
+            if (_state.marqueeOffsetA > 0) _state.marqueeOffsetA -= half;
+            track.style.transform = `translate3d(${_state.marqueeOffsetA.toFixed(1)}px, 0, 0)`;
+          } else {
+            _state.marqueeOffsetB += step;
+            if (_state.marqueeOffsetB <= -half) _state.marqueeOffsetB += half;
+            if (_state.marqueeOffsetB > 0) _state.marqueeOffsetB -= half;
+            track.style.transform = `translate3d(${_state.marqueeOffsetB.toFixed(1)}px, 0, 0)`;
+          }
+        });
+      }
+      return;
+    }
+
     // 2. 章节过渡桥柔和渐显
     const scrollerRect = scroller.getBoundingClientRect();
     if (!reducedMotion) {

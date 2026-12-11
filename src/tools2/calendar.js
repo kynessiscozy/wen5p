@@ -103,9 +103,10 @@ function daySummary(d, info) {
   const gz = getDayGZ(d);
   if (info) {
     const r = calcLiuRi(info.b, info.ys, d);
+    const t = TONE[r.tone] || TONE.steady;
     return {
       date: d, gz, wx: gz.wx, r,
-      tone: r.tone, energy: r.energy, label: TONE[r.tone].label, color: TONE[r.tone].color,
+      tone: r.tone, energy: r.energy, label: t.label, color: t.color,
     };
   }
   // 无命盘：按日柱天干五行给中性基调（平稳），能量留空
@@ -208,7 +209,7 @@ export const calendar = {
       container.querySelector('[data-close-cal]')?.addEventListener('click', () => {
         if (typeof window.closeToolPage === 'function') window.closeToolPage();
       });
-      container.querySelector('[data-today]').addEventListener('click', () => {
+      container.querySelector('[data-today]')?.addEventListener('click', () => {
         S.view = new Date(); S.sel = new Date();
         render();
       });
@@ -306,8 +307,9 @@ export const calendar = {
       box.querySelectorAll('[data-mood]').forEach(btn => {
         btn.addEventListener('click', () => {
           const key = btn.dataset.mood;
-          const updated = saveMood(d, key);
-          Object.assign(moods, updated);
+          saveMood(d, key);
+          const mk = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+          if (key) moods[mk] = key; else delete moods[mk];
           // 更新当前格子与详情
           const k = keyOf(d);
           container.querySelectorAll('.tw-cal-day').forEach(x => {
@@ -400,6 +402,7 @@ export const calendar = {
       window.removeEventListener('tj:profile-ready', onProfileReady);
       document.getElementById('calFab')?.classList.remove('active');
       modal?.classList.remove('cal-fullscreen', 'no-close');
+      document.body.classList.remove('cal-form-open');
       if (menuBtn) menuBtn.style.display = '';
     };
   },

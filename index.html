@@ -248,6 +248,7 @@
       </div>
       <input type="hidden" id="bQ" value="">
       <div class="switch-row" style="margin-top:6px"><div class="switch" id="swTrueSolar" onclick="this.classList.toggle('on');document.getElementById('swText').textContent=(this.classList.contains('on')?'开启':'关闭')+'真太阳时（按出生地经度精确换算时辰）'"></div><span id="swText">关闭真太阳时（按出生地经度精确换算时辰）</span></div>
+      <div class="form-modal-cal-actions" id="formModalCalActions"><button type="button" class="form-modal-cal-btn" onclick="calc()">确认并同步至日历</button></div>
     </div>
   </div>
 </div>
@@ -259,6 +260,7 @@
       <span class="p2-menu-bars"></span>
       <span class="p2-menu-bars"></span>
     </button>
+    <div class="p2-top-tab-title" id="p2TopTabTitle" aria-live="polite" style="display:none"></div>
     <div class="mode-top-group top-sub-group" id="topSubMingli" role="tablist" aria-label="命理分区切换" style="display:none"><button class="mode-top-switch active" data-sec="s-ming" type="button" role="tab" aria-selected="true" onclick="switchSubTab('eastern','s-ming',this)">命盘</button><button class="mode-top-switch" data-sec="s-yun" type="button" role="tab" aria-selected="false" onclick="switchSubTab('eastern','s-yun',this)">运势</button><button class="mode-top-switch" data-sec="s-rel" type="button" role="tab" aria-selected="false" onclick="switchSubTab('eastern','s-rel',this)">关系</button></div>
     <div class="mode-top-group top-sub-group" id="topSubXingxiang" role="tablist" aria-label="星相分区切换" style="display:none"><button class="mode-top-switch active" data-sec="s-ming" type="button" role="tab" aria-selected="true" onclick="switchSubTab('western','s-ming',this)">占星术</button><button class="mode-top-switch" data-sec="s-yun" type="button" role="tab" aria-selected="false" onclick="switchSubTab('western','s-yun',this)">星座全览</button><button class="mode-top-switch" data-sec="s-rel" type="button" role="tab" aria-selected="false" onclick="switchSubTab('western','s-rel',this)">生命灵术</button></div>
     <div class="p2-actions">

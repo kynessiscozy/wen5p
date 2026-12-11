@@ -203,6 +203,12 @@ export function renderParallaxReportSection(ctx) {
 
         <div class="nbp-content">
           <div class="nbp-copy">
+            <div class="nbp-prologue">
+              <div class="nbp-kicker nbp-eastern">卷首 · 个人命盘全景报告</div>
+              <div class="nbp-kicker nbp-western">卷首 · 个人星盘全景报告</div>
+              <div class="nbp-prologue-meta">立卷 ${CURR_YEAR} · ${esc(by)}.${String(bm).padStart(2, '0')}.${String(bd).padStart(2, '0')} · ${esc(city || '本地校准')}</div>
+              <div class="nbp-prologue-rule" aria-hidden="true"></div>
+            </div>
             <h2 class="nbp-title nbp-eastern">${esc(b.D.g + b.D.z)}日主 · 命盘全景卷</h2>
             <h2 class="nbp-title nbp-western">太阳${esc(sunSign)} · 星盘全景卷</h2>
             <p class="nbp-lead">

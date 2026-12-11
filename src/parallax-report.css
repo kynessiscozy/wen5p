@@ -311,6 +311,31 @@ body.report-tab-active .nbp-rail {
   will-change: transform, opacity;
 }
 
+.nbp-prologue {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.nbp-prologue-meta {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: rgba(245, 242, 234, 0.62);
+  margin-top: 2px;
+  margin-bottom: 12px;
+}
+
+.nbp-prologue-rule {
+  width: 56px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(230, 195, 126, 0.85), rgba(217, 119, 87, 0.25), transparent);
+}
+
+.nbp-scene-hero .nbp-content {
+  padding-top: 38px;
+}
+
 .nbp-kicker {
   display: inline-flex;
   align-items: center;

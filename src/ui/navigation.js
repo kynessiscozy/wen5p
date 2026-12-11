@@ -3,9 +3,21 @@ import { KB } from '../ai/kb.js';
 let lastEasternSec = 's-ming';
 let lastWesternSec = 's-ming';
 
+const TOP_TAB_TITLES = {
+  report: '全景报告',
+  tools: '实用工具',
+};
+
 function syncTopSubBars(activeTabKey) {
   const mingBar = document.getElementById('topSubMingli');
   const xingBar = document.getElementById('topSubXingxiang');
+  const titleEl = document.getElementById('p2TopTabTitle');
+  if (titleEl) {
+    const label = TOP_TAB_TITLES[activeTabKey] || '';
+    titleEl.textContent = label;
+    titleEl.style.display = label ? 'flex' : 'none';
+    titleEl.classList.toggle('is-visible', !!label);
+  }
   if (mingBar) {
     const showMing = activeTabKey === 'mingli';
     mingBar.style.display = showMing ? 'flex' : 'none';

@@ -289,6 +289,41 @@ body .ig-dock .ig-ai-icon{filter:drop-shadow(0 1px 3px rgba(0,0,0,.23))!importan
 }
 @media(max-width:560px){.ai-sheet .ai-new,.ai-sheet .ai-settings{width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important}}
 
+/* 顶栏居中标头：在「报告」与「工具」TAB 下显示 */
+.p2-top .p2-top-tab-title{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  display:none!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  height:36px!important;
+  padding:0 16px!important;
+  border-radius:999px!important;
+  font-family:var(--serif,"Noto Serif SC",serif)!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  letter-spacing:.14em!important;
+  color:var(--c-text-hi)!important;
+  white-space:nowrap!important;
+  pointer-events:none!important;
+  user-select:none!important;
+}
+.p2-top .p2-top-tab-title.is-visible{
+  display:flex!important;
+}
+.p2-top .p2-top-tab-title::before{
+  content:'✦';
+  font-size:10px;
+  color:var(--ac, #d97757);
+  opacity:.85;
+}
+@media(max-width:440px){
+  .p2-top .p2-top-tab-title{font-size:14px!important;letter-spacing:.1em!important;padding:0 10px!important;max-width:calc(100vw - 148px)!important}
+}
+
 /* 顶栏胶囊分区切换器：仅在「命理」与「星相」TAB 下按需显示 */
 .p2-top .top-sub-group{
   display:none!important;

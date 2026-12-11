@@ -353,7 +353,7 @@ async function calc(isDemoPreview=false){
     const calModal=document.getElementById('toolModal');
     if(calModal&&calModal.classList.contains('cal-fullscreen')){
       formModal.classList.remove('open');
-      document.body.classList.remove('form-open');
+      document.body.classList.remove('form-open','cal-form-open');
       const ctaBtn=document.getElementById('homeCtaMain');
       if(ctaBtn){ctaBtn.textContent='输入信息';ctaBtn.classList.remove('home-cta-go');}
       const mb1=document.getElementById('homeMenuBtn');if(mb1)mb1.style.display='';
@@ -422,10 +422,14 @@ window.TJOpenForm=function(){
     calc();
     return;
   }
+  const inCal=!!document.getElementById('toolModal')?.classList.contains('cal-fullscreen') && document.getElementById('toolModal')?.classList.contains('open');
   m.classList.add('open');
   document.body.classList.add('form-open');
-  // 动态定位：表单底部距按钮顶部 5px
-  if(cta){
+  document.body.classList.toggle('cal-form-open',inCal);
+  // 动态定位：日历模式居中浮起；首页则锚定在按钮上方
+  if(inCal){
+    m.style.bottom='';
+  }else if(cta){
     const r=cta.getBoundingClientRect();
     m.style.bottom=(window.innerHeight-r.top+60)+'px';
   }
@@ -456,7 +460,7 @@ window.TJOpenForm=function(){
 // resize 时动态更新表单位置
 window.addEventListener('resize',()=>{
   const m=document.getElementById('formModal');
-  if(!m||!m.classList.contains('open'))return;
+  if(!m||!m.classList.contains('open')||document.body.classList.contains('cal-form-open'))return;
   const cta=document.getElementById('homeCtaMain');
   if(cta){
     const r=cta.getBoundingClientRect();
@@ -466,7 +470,7 @@ window.addEventListener('resize',()=>{
 window.TJCloseForm=function(){
   const m=document.getElementById('formModal');
   if(m)m.classList.remove('open');
-  document.body.classList.remove('form-open');
+  document.body.classList.remove('form-open','cal-form-open');
   const mb=document.getElementById('homeMenuBtn');if(mb)mb.style.display='';
   // 按钮恢复为「输入信息」
   const cta=document.getElementById('homeCtaMain');
@@ -1817,22 +1821,49 @@ function setSystemMode(mode){
   }
 }
 function setUserMode(mode){setSystemMode(mode==='beginner'?'eastern':'western');}
-/* 顶部右侧圆形按钮：打开日历模式 */
-function openCalendarMode(){
+/* tools2 统一异步加载器（可重试，供工具中心与日历模式共用） */
+let _tools2Promise=null;
+function ensureTools2(){
+  if(window._tools2Ready)return Promise.resolve(true);
+  if(!_tools2Promise){
+    _tools2Promise=import('./tools2/index.js')
+      .then(m=>{m.bootstrap();return true;})
+      .catch(e=>{
+        console.error('[tools2] 加载失败，继续使用旧版工具页',e);
+        _tools2Promise=null;
+        return false;
+      });
+  }
+  return _tools2Promise;
+}
+
+/* 顶部右侧圆形按钮 / 首页日历按钮：打开日历模式 */
+async function openCalendarMode(){
   const fab=document.getElementById('calFab');
   if(fab)fab.classList.add('active');
   try{
     if(window._tools2Ready){
       window.openToolPage('calendar');
-    }else{
-      let tries=0;
-      const t=setInterval(()=>{
-        tries++;
-        if(window._tools2Ready){clearInterval(t);window.openToolPage('calendar');}
-        else if(tries>40){clearInterval(t);console.warn('[openCalendarMode] tools2 未就绪，日历不可用');}
-      },50);
+      return;
     }
-  }catch(e){console.error('[openCalendarMode]',e);}
+    const modal=document.getElementById('toolModal');
+    const content=document.getElementById('toolModalContent');
+    if(modal&&content){
+      modal.classList.add('open','cal-fullscreen','no-close');
+      content.className='tw-content tw-tool-calendar';
+      content.innerHTML='<div style="text-align:center;padding:72px 20px;color:var(--c-text-3);font-size:.92em">日历加载中…</div>';
+    }
+    const ok=await ensureTools2();
+    if(ok&&window._tools2Ready){
+      window.openToolPage('calendar');
+    }else{
+      if(fab)fab.classList.remove('active');
+      if(content)content.innerHTML='<div style="text-align:center;padding:72px 20px;color:var(--c-text-3);font-size:.92em">日历加载失败，请刷新页面后重试。<div style="margin-top:14px"><button type="button" class="tw-cal-back" onclick="closeToolPage()">返回</button></div></div>';
+    }
+  }catch(e){
+    console.error('[openCalendarMode]',e);
+    if(fab)fab.classList.remove('active');
+  }
 }
 function toggleUserMode(){
   const cur=document.body.getAttribute('data-system-mode')||'eastern';
@@ -1882,9 +1913,7 @@ function toggleUserMode(){
    动态 import：注册在模块加载时完成，加载后立即接管全局入口。
    加载完成前若用户点击工具，仍由上方旧版 openToolPage 兜底。
    ============================================================ */
-import('./tools2/index.js')
-  .then(m=>m.bootstrap())
-  .catch(e=>console.error('[tools2] 加载失败，继续使用旧版工具页',e));
+ensureTools2();
 
 /* 术语解释：选中文字 → 右键/长按菜单（取消自动下划线标注） */
 installSelectionGloss();

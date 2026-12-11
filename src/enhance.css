@@ -652,6 +652,35 @@ body.home .brand3d{display:block}
   display:none;pointer-events:none;
 }
 .form-modal.open{display:block;pointer-events:auto}
+body.cal-form-open .form-modal.open{
+  top:50%!important;
+  bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+  z-index:560!important;
+}
+.form-modal-cal-actions{
+  display:none;
+  margin-top:16px;
+}
+body.cal-form-open .form-modal-cal-actions{
+  display:flex;
+  justify-content:center;
+}
+.form-modal-cal-btn{
+  width:100%;
+  min-height:44px;
+  border:0;
+  border-radius:999px;
+  background:var(--c-accent,#d97757);
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.08em;
+  cursor:pointer;
+  transition:opacity .18s ease,transform .15s ease;
+}
+.form-modal-cal-btn:hover{opacity:.92}
+.form-modal-cal-btn:active{transform:scale(.98)}
 .form-modal-sheet{
   padding:24px 22px 20px;border-radius:22px;
   background:var(--c-surface);border:1px solid var(--c-border-2);

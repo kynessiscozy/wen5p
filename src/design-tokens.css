@@ -1,0 +1,66 @@
+/* ============================================================
+   design-tokens.css · 「问问大师」V5.0 权威设计 Token 与层叠规范
+   严格对齐 docs/UI_UX_RULES.md（Obsidian & Antique Gold）
+   ============================================================ */
+
+:root {
+  /* —— 色彩 Token（曜石金深色主视觉） —— */
+  --ds-bg: #080b14;
+  --ds-surface: rgba(14, 19, 34, 0.78);
+  --ds-surface-2: rgba(20, 27, 48, 0.86);
+  --ds-border: rgba(217, 179, 106, 0.16);
+  --ds-border-2: rgba(217, 179, 106, 0.34);
+  --ds-accent: #d9b36a;
+  --ds-accent-hi: #f2d699;
+  --ds-text-hi: #f5f2ea;
+  --ds-text: #cfd4e6;
+  --ds-text-3: #8b94b2;
+
+  /* —— 语义色（五行与西方三核） —— */
+  --wx-wood: #58b368;
+  --wx-fire: #e06b4f;
+  --wx-earth: #d49d45;
+  --wx-metal: #d6c278;
+  --wx-water: #52a7cf;
+  --astro-sun: #f2b063;
+  --astro-moon: #90bce6;
+  --astro-asc: #d995a8;
+
+  /* —— 间距、圆角与动效 —— */
+  --ds-radius-lg: 18px;
+  --ds-radius-md: 12px;
+  --ds-radius-pill: 999px;
+  --ds-ease: cubic-bezier(0.22, 0.78, 0.25, 1);
+  --ds-dur-fast: 180ms;
+  --ds-dur-mid: 280ms;
+  --ds-dur-slow: 520ms;
+
+  /* —— Z-Index 层叠铁律（单一真相来源） —— */
+  --z-content: 5;
+  --z-sticky: 30;
+  --z-bar: 90;
+  --z-drawer: 400;
+  --z-lightbox: 420;
+  --z-modal: 500;
+  --z-toast: 600;
+}
+
+/* 数字/度数/指标统一等宽对齐 */
+.nbp-metric b,
+.w-pill-deg,
+.w-aspect-orb,
+.score-val,
+.num-val {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 统一弹窗与 Toast 层级 */
+.modal-overlay,
+.about-overlay,
+.cal-overlay {
+  z-index: var(--z-modal);
+}
+#toast,
+.toast {
+  z-index: var(--z-toast);
+}

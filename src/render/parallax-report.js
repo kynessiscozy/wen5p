@@ -887,8 +887,11 @@ export function nudgeNbpGallery(dir) {
 }
 
 export function openNbpLightbox(bg, fg, title, desc) {
-  const lb = document.getElementById('nbpLightbox');
-  if (!lb) return;
+  const lbs = document.querySelectorAll('#nbpLightbox');
+  if (!lbs.length) return;
+  const lb = lbs[lbs.length - 1];
+  lbs.forEach(el => { if (el !== lb) el.remove(); });
+  if (lb.parentElement !== document.body) document.body.appendChild(lb);
   const lbBg = document.getElementById('nbpLbBg');
   const lbFg = document.getElementById('nbpLbFg');
   const lbT = document.getElementById('nbpLbTitle');
@@ -912,3 +915,14 @@ export function closeNbpLightbox() {
   if (lb) lb.classList.remove('open');
 }
 
+
+if (typeof document !== 'undefined' && !window.__nbpEscBound) {
+  window.__nbpEscBound = true;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeNbpLightbox();
+      document.getElementById('aboutModal')?.classList.remove('open');
+      document.getElementById('disclaimerModal')?.classList.remove('open');
+    }
+  });
+}

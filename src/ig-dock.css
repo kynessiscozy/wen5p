@@ -348,3 +348,19 @@ body .ig-dock .ig-ai-icon{filter:drop-shadow(0 1px 3px rgba(0,0,0,.23))!importan
 @media(max-width:360px){
   .p2-top .top-sub-group .mode-top-switch{padding:0 6px!important;font-size:11px!important}
 }
+
+
+/* 全景报告开启仪式：未启封前隐藏底部 DOCK，点击启封后平滑向上浮现 */
+body.nbp-ritual-locked .ig-dock.tab-bar{
+  transform:translateX(-50%) translateY(155%)!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  animation:none!important;
+}
+body.nbp-ritual-opened .ig-dock.tab-bar.show{
+  animation:igDockRiseUp .72s cubic-bezier(.22,1,.36,1) .2s both!important;
+}
+@keyframes igDockRiseUp{
+  0%{opacity:0;transform:translateX(-50%) translateY(135%) scale(.96)}
+  100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+}

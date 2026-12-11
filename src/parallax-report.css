@@ -1131,3 +1131,153 @@ body:not([data-system-mode]) #s-report .nbp-western { display: none !important; 
     transform: none !important;
   }
 }
+
+
+/* ============================================================
+   全景报告 · 开启仪式帷幕 (.nbp-ritual)
+   ============================================================ */
+body.nbp-ritual-locked #page2 .p2-scroll {
+  overflow-y: hidden !important;
+}
+body.nbp-ritual-locked .nbp-rail,
+body.nbp-ritual-locked .nbp-progress-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.nbp-ritual {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 22px;
+  background: radial-gradient(ellipse 80% 65% at 50% 42%, #141933 0%, #070914 72%, #04050c 100%);
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), filter 0.72s ease;
+}
+.nbp-ritual.is-opening {
+  opacity: 0;
+  transform: scale(1.06);
+  filter: blur(8px);
+  pointer-events: none;
+}
+.nbp-ritual-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 22% 24%, rgba(230, 195, 126, 0.12), transparent 42%),
+    radial-gradient(circle at 78% 72%, rgba(138, 102, 224, 0.14), transparent 46%);
+}
+.nbp-ritual-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.nbp-ritual-seal {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 22px;
+}
+.nbp-ritual-seal svg {
+  animation: nbpSealSpin 36s linear infinite;
+  filter: drop-shadow(0 0 18px rgba(230, 195, 126, 0.28));
+}
+@keyframes nbpSealSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.nbp-ritual-core {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 32%, rgba(242, 208, 134, 0.24), rgba(14, 18, 36, 0.92) 72%);
+  border: 1px solid rgba(230, 195, 126, 0.62);
+  box-shadow: 0 0 32px rgba(230, 195, 126, 0.24), inset 0 0 18px rgba(230, 195, 126, 0.18);
+}
+.nbp-ritual-glyph {
+  font-family: var(--sf, Georgia, serif);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f6dca0;
+  text-shadow: 0 0 16px rgba(242, 204, 126, 0.45);
+}
+.nbp-ritual-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  color: rgba(236, 204, 138, 0.85);
+  margin-bottom: 10px;
+}
+.nbp-ritual-title {
+  margin: 0 0 10px;
+  font-family: var(--sf, Georgia, serif);
+  font-size: clamp(22px, 5.2vw, 28px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f8f3e8;
+}
+.nbp-ritual-meta {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: rgba(214, 196, 158, 0.78);
+}
+.nbp-ritual-desc {
+  margin: 0 0 30px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: rgba(218, 222, 236, 0.76);
+  max-width: 330px;
+}
+.nbp-ritual-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 224px;
+  height: 52px;
+  padding: 0 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 208, 136, 0.72);
+  background: linear-gradient(135deg, rgba(230, 190, 110, 0.26), rgba(196, 146, 68, 0.42));
+  color: #fff4d6;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 24px rgba(230, 195, 126, 0.24), inset 0 1px 0 rgba(255, 244, 214, 0.42);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;
+}
+.nbp-ritual-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: linear-gradient(135deg, rgba(240, 202, 124, 0.36), rgba(212, 160, 78, 0.56));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 32px rgba(238, 202, 126, 0.38);
+}
+.nbp-ritual-btn:active {
+  transform: scale(0.96);
+}
+.nbp-ritual-btn-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 200, 128, 0.45);
+  animation: nbpBtnPulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes nbpBtnPulse {
+  0%   { transform: scale(0.96); opacity: 0.75; }
+  100% { transform: scale(1.14, 1.38); opacity: 0; }
+}

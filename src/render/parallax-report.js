@@ -171,8 +171,45 @@ export function renderParallaxReportSection(ctx) {
     `).join('');
   };
 
+  if (typeof window !== 'undefined') {
+    window.__nbpRitualUnlocked = false;
+  }
+
   return `
   <div class="nbp-root" id="nbpRoot">
+    <!-- 开启仪式帷幕：点击启封后展开全景报告并浮现底部 DOCK -->
+    <div class="nbp-ritual" id="nbpRitual" role="dialog" aria-modal="true" aria-label="全景报告开启仪式">
+      <div class="nbp-ritual-bg" aria-hidden="true"></div>
+      <div class="nbp-ritual-inner">
+        <div class="nbp-ritual-seal" aria-hidden="true">
+          <svg viewBox="0 0 220 220" width="200" height="200" fill="none">
+            <circle cx="110" cy="110" r="102" stroke="rgba(230,195,126,0.28)" stroke-width="1" stroke-dasharray="3 6"/>
+            <circle cx="110" cy="110" r="84" stroke="rgba(230,195,126,0.52)" stroke-width="1.2"/>
+            <circle cx="110" cy="110" r="64" stroke="rgba(230,195,126,0.22)" stroke-width="1"/>
+            <polygon points="110,18 190,156 30,156" stroke="rgba(230,195,126,0.34)" stroke-width="1" fill="none"/>
+            <polygon points="110,202 190,64 30,64" stroke="rgba(164,132,240,0.32)" stroke-width="1" fill="none"/>
+            <circle cx="110" cy="18" r="3" fill="#f3d692"/>
+            <circle cx="110" cy="202" r="3" fill="#f3d692"/>
+            <circle cx="18" cy="110" r="2.5" fill="#d9b36a"/>
+            <circle cx="202" cy="110" r="2.5" fill="#d9b36a"/>
+          </svg>
+          <div class="nbp-ritual-core">
+            <span class="nbp-ritual-glyph nbp-eastern">${esc(b.D.g + b.D.z)}</span>
+            <span class="nbp-ritual-glyph nbp-western">☉</span>
+          </div>
+        </div>
+        <div class="nbp-ritual-eyebrow">✦ 问问大师 · 全景命书启卷仪式</div>
+        <h2 class="nbp-ritual-title nbp-eastern">${esc(b.D.g + b.D.z)}日主 · 全景报告已成卷</h2>
+        <h2 class="nbp-ritual-title nbp-western">太阳${esc(sunSign)} · 星盘报告已成卷</h2>
+        <p class="nbp-ritual-meta">${esc(by)}年${esc(bm)}月${esc(bd)}日 · ${esc(city || '本地真太阳时校准')} · ${CURR_YEAR} 立卷</p>
+        <p class="nbp-ritual-desc">四柱星穹与行运图谱已校准完毕，轻触下方印记启封您的 2.5D 沉浸式全景长卷。</p>
+        <button type="button" class="nbp-ritual-btn" id="nbpRitualBtn" onclick="unlockNbpRitual()">
+          <span class="nbp-ritual-btn-ring" aria-hidden="true"></span>
+          <span class="nbp-ritual-btn-label">✦ 点击启封全景报告</span>
+        </button>
+      </div>
+    </div>
+
     <!-- 顶部滚动进度条 -->
     <div class="nbp-progress-bar"><div class="nbp-progress-fill" id="nbpProgressFill"></div></div>
 
@@ -908,4 +945,25 @@ export function openNbpLightbox(bg, fg, title, desc) {
 export function closeNbpLightbox() {
   const lb = document.getElementById('nbpLightbox');
   if (lb) lb.classList.remove('open');
+}
+
+
+export function unlockNbpRitual() {
+  if (typeof window !== 'undefined') window.__nbpRitualUnlocked = true;
+  const ritual = document.getElementById('nbpRitual');
+  if (ritual) {
+    ritual.classList.add('is-opening');
+    setTimeout(() => {
+      ritual.style.display = 'none';
+    }, 760);
+  }
+  document.body.classList.remove('nbp-ritual-locked');
+  document.body.classList.add('nbp-ritual-opened');
+  requestAnimationFrame(() => {
+    refreshParallaxReport();
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.unlockNbpRitual = unlockNbpRitual;
 }

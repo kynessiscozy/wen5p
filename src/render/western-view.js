@@ -617,8 +617,10 @@ export function renderWesternAstrologySection(ctx) {
   // 沉浸式 3D 星盘罗盘
   ensureW3D(); syncWestern3D();
   window.__w3dData = window.__w3dData || {};
-  window.__w3dData.astro = { planets: chart.planets, aspects: chart.aspects || [], sun: chart.sun, moon: chart.moon, asc: chart.asc };
+  window.__w3dData.astro = { planets: chart.planets, aspects: chart.aspects || [], sun: chart.sun, moon: chart.moon, asc: chart.asc, dominantElem: chart.dominantElem };
   H += '<div class="w3d-hero w3d-hero-night" id="w3d-astro" data-system="western">' +
+    '<div class="w3d-badge">✦ 立体浑天占星仪 · 3D 本命星穹</div>' +
+    '<div class="w3d-hint">拖拽旋转 · 滚轮缩放</div>' +
     '<button class="w3d-reset" type="button" aria-label="复位视角" title="复位视角" onpointerdown="event.stopPropagation()" onclick="window._w3dReset && window._w3dReset(\'astro\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/></svg></button>' +
     '<div class="w3d-loading"><span class="w3d-load-ring"></span><span>星空正在编译中...</span></div>' +
     '<div class="w3d-ov">' +
@@ -1173,8 +1175,10 @@ export function renderWesternHoroscopeSection(ctx) {
   // Three.js 黄道天球场景
   ensureW3D(); syncWestern3D();
   window.__w3dData = window.__w3dData || {};
-  window.__w3dData.horo = { sunName: sun.name };
+  window.__w3dData.horo = { sunName: sun.name, sunId: sun.id, sunElem: sun.elem };
   H += '<div class="w3d-hero w3d-hero-night" id="w3d-horo" data-system="western">' +
+    '<div class="w3d-badge">✦ 黄道星穹天球 · 3D 十二星座</div>' +
+    '<div class="w3d-hint">拖拽旋转 · 滚轮缩放</div>' +
     '<button class="w3d-reset" type="button" aria-label="复位视角" title="复位视角" onpointerdown="event.stopPropagation()" onclick="window._w3dReset && window._w3dReset(\'horo\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/></svg></button>' +
     '<div class="w3d-loading"><span class="w3d-load-ring"></span><span>星空正在编译中...</span></div>' +
     '<div class="w3d-ov"><div class="w3d-ov-kicker">黄道天球 · 实时星象</div><div class="w3d-ov-chips"><span>☉ ' + sun.name + '</span><span>' + fToday.sub + '</span></div></div>' +
@@ -1266,12 +1270,14 @@ export function renderWesternNumerologySection(ctx) {
   // Three.js 生命矩阵场景
   ensureW3D(); syncWestern3D();
   window.__w3dData = window.__w3dData || {};
-  window.__w3dData.num = { lifePath: num.lifePath };
+  window.__w3dData.num = { lifePath: num.lifePath, gridCounts: num.gridCounts, activeLines: num.activeLines, personalYear: num.personalYear, archetype: arch.name };
 
   let H = '';
 
   // 顶部生命密码大卡
   H += '<div class="w3d-hero w3d-hero-night" id="w3d-num" data-system="western">' +
+    '<div class="w3d-badge">✦ 毕达哥拉斯圣殿 · 3D 灵数矩阵</div>' +
+    '<div class="w3d-hint">拖拽旋转 · 滚轮缩放</div>' +
     '<button class="w3d-reset" type="button" aria-label="复位视角" title="复位视角" onpointerdown="event.stopPropagation()" onclick="window._w3dReset && window._w3dReset(\'num\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/></svg></button>' +
     '<div class="w3d-loading"><span class="w3d-load-ring"></span><span>星空正在编译中...</span></div>' +
     '<div class="w3d-ov"><div class="w3d-ov-kicker">生命灵数矩阵</div><div class="w3d-ov-chips"><span>灵数 ' + num.lifePath + '</span><span>' + arch.name + '</span></div></div>' +

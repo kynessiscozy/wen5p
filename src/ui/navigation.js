@@ -53,6 +53,9 @@ function activateSection(secId) {
   if (targetSec) targetSec.classList.add('active');
 
   document.body.classList.toggle('report-tab-active', secId === 's-report');
+  if (secId !== 's-report') {
+    document.body.classList.remove('nbp-ritual-locked');
+  }
   const sc = document.getElementById('p2Scroll');
   if (sc) sc.scrollTop = 0;
 
@@ -185,6 +188,10 @@ export function applyTheme(yongShen) {
 
 export function showPage2() {
   document.body.classList.add('report-active');
+  document.body.classList.remove('nbp-ritual-opened');
+  if (!window.__nbpRitualUnlocked) {
+    document.body.classList.add('nbp-ritual-locked');
+  }
   document.getElementById('page1').classList.add('hidden');
   const p2 = document.getElementById('page2');
   p2.classList.remove('hidden');
@@ -203,7 +210,8 @@ export function showPage2() {
 }
 
 export function goBack() {
-  document.body.classList.remove('report-active', 'report-tab-active');
+  document.body.classList.remove('report-active', 'report-tab-active', 'nbp-ritual-locked', 'nbp-ritual-opened');
+  window.__nbpRitualUnlocked = false;
   applyTheme('土');
   ['page2'].forEach(id => {
     document.getElementById(id).classList.remove('active');

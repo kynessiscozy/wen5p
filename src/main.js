@@ -40,7 +40,7 @@ import {
   printFullReport
 } from './share/long-report.js';
 import { initTools3DRingCarousel } from './render/tools-ring.js';
-import { mountParallaxReportEngine, refreshParallaxReport, scrollToNbpChapter, nudgeNbpGallery, openNbpLightbox, closeNbpLightbox, unlockNbpRitual } from './render/parallax-report.js';
+import { mountParallaxReportEngine, refreshParallaxReport, scrollToNbpChapter, nudgeNbpGallery, openNbpLightbox, closeNbpLightbox } from './render/parallax-report.js';
 import { initLiquidOrb } from './fx/liquid-orb.js';
 import { burstToArmillary } from './fx/burst.js';
 import { TJX } from './state/tjx.js';
@@ -61,7 +61,6 @@ window.TJRefreshParallaxReport = refreshParallaxReport;
 window.scrollToNbpChapter = scrollToNbpChapter;
 window.nudgeNbpGallery = nudgeNbpGallery;
 window.openNbpLightbox = openNbpLightbox;
-window.unlockNbpRitual = unlockNbpRitual;
 window.closeNbpLightbox = closeNbpLightbox;
 
 window.selectResultStyle=function(value){

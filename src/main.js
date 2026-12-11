@@ -95,7 +95,7 @@ import {
   renderQuickRead, _qrCard, buildAISummary, calcRelation, drawCurve, copyReport
 } from './render/index.js';
 import {
-  applyTheme, jumpTo, showPage2, goBack, scrollToForm, switchTab,
+  applyTheme, jumpTo, showPage2, goBack, scrollToForm, switchTab, switchSubTab,
   setGlassMode, toggleLgPanel, moveTabIndicator, initNavigationUI,
   openAsk, closeAsk, newAskChat, aiToolRequest, doAsk, doAskCustom,
   aiSwitchCat, aiRefreshChips, aiOnInputSuggest, generateAnswer, getAiBasis, setAiBasis,
@@ -160,7 +160,7 @@ initEvolveUI();
   window.runRelationTool=runRelationTool;
 
   // 3. 之前已暴露的函数（保持不变）
-  window.calc=calc;window.loadProfile=loadProfile;window.selChip=selChip;window.exportProfiles=exportProfiles;window.handleImport=handleImport;window.openAsk=openAsk;window.closeAsk=closeAsk;window.goBack=goBack;window.switchTab=switchTab;window.showPage2=showPage2;window.openSaveModal=openSaveModal;window.closeSaveModal=closeSaveModal;window.openArchiveModal=openArchiveModal;window.closeArchiveModal=closeArchiveModal;window.loadProfileFromArchive=loadProfileFromArchive;window.deleteProfileFromArchive=deleteProfileFromArchive;window.confirmSaveProfile=confirmSaveProfile;window.quickSaveName=quickSaveName;window.updateSaveNameCount=updateSaveNameCount;window.deleteProfile=deleteProfile;window.openMonthModal=openMonthModal;window.closeMonthModal=closeMonthModal;window.openCalendarMode=openCalendarMode;window.openAboutModal=function(){document.getElementById('aboutModal').classList.add('open');};window.closeAboutModal=function(){document.getElementById('aboutModal').classList.remove('open');};window.openDisclaimerModal=function(){document.getElementById('disclaimerModal').classList.add('open');};window.closeDisclaimerModal=function(){document.getElementById('disclaimerModal').classList.remove('open');};
+  window.calc=calc;window.loadProfile=loadProfile;window.selChip=selChip;window.exportProfiles=exportProfiles;window.handleImport=handleImport;window.openAsk=openAsk;window.closeAsk=closeAsk;window.goBack=goBack;window.switchTab=switchTab;window.switchSubTab=switchSubTab;window.showPage2=showPage2;window.openSaveModal=openSaveModal;window.closeSaveModal=closeSaveModal;window.openArchiveModal=openArchiveModal;window.closeArchiveModal=closeArchiveModal;window.loadProfileFromArchive=loadProfileFromArchive;window.deleteProfileFromArchive=deleteProfileFromArchive;window.confirmSaveProfile=confirmSaveProfile;window.quickSaveName=quickSaveName;window.updateSaveNameCount=updateSaveNameCount;window.deleteProfile=deleteProfile;window.openMonthModal=openMonthModal;window.closeMonthModal=closeMonthModal;window.openCalendarMode=openCalendarMode;window.openAboutModal=function(){document.getElementById('aboutModal').classList.add('open');};window.closeAboutModal=function(){document.getElementById('aboutModal').classList.remove('open');};window.openDisclaimerModal=function(){document.getElementById('disclaimerModal').classList.add('open');};window.closeDisclaimerModal=function(){document.getElementById('disclaimerModal').classList.remove('open');};
 
   // 4. 缺失函数：分享卡片（报告卡片右上角分享按钮）
   window.TJShareReport=function(){
@@ -1802,31 +1802,6 @@ function setSystemMode(mode){
   document.body.setAttribute('data-system-mode',sysMode);
   document.documentElement.setAttribute('data-system-mode',sysMode);
   try{localStorage.setItem('tj_system_mode',sysMode);}catch(e){}
-  const easternBtn=document.getElementById('modeEastern');
-  const westernBtn=document.getElementById('modeWestern');
-  if(easternBtn&&westernBtn){
-    easternBtn.classList.toggle('active',!isWestern);
-    westernBtn.classList.toggle('active',isWestern);
-    easternBtn.setAttribute('aria-selected',!isWestern?'true':'false');
-    westernBtn.setAttribute('aria-selected',isWestern?'true':'false');
-  }
-
-  // 底部 Dock 标签文案与图标切换
-  const labelMing=document.getElementById('tabLabelMing');
-  const labelYun=document.getElementById('tabLabelYun');
-  const labelRel=document.getElementById('tabLabelRel');
-  if(labelMing)labelMing.textContent=isWestern?'占星术':'命盘';
-  if(labelYun)labelYun.textContent=isWestern?'星座全览':'运势';
-  if(labelRel)labelRel.textContent=isWestern?'生命灵术':'关系';
-  const labelReport=document.getElementById('tabLabelReport');
-  if(labelReport)labelReport.textContent='报告';
-
-  document.querySelectorAll('.ig-nav-icon-eastern').forEach(el=>{
-    el.style.setProperty('display',isWestern?'none':'block','important');
-  });
-  document.querySelectorAll('.ig-nav-icon-western').forEach(el=>{
-    el.style.setProperty('display',isWestern?'block':'none','important');
-  });
 
   const pop=document.getElementById('glossPop');if(pop)pop.classList.remove('open');
 

@@ -2,7 +2,7 @@
 :root{--ig-dock-height:66px;--ig-dock-ease:cubic-bezier(.22,.78,.25,1)}
 body .ig-dock.tab-bar{
   position:fixed!important;z-index:90!important;display:none;left:50%!important;right:auto!important;
-  bottom:calc(12px + env(safe-area-inset-bottom,0px) * .7)!important;width:min(448px,calc((100vw - 16px) * .95))!important;
+  bottom:calc(12px + env(safe-area-inset-bottom,0px) * .7)!important;width:min(404px,calc((100vw - 16px) * .92))!important;
   height:var(--ig-dock-height)!important;margin:0!important;padding:6px!important;box-sizing:border-box!important;
   transform:translateX(-50%)!important;overflow:visible!important;isolation:isolate;border-radius:999px!important;
   border:1px solid var(--c-border-2)!important;
@@ -16,7 +16,7 @@ body .ig-dock.tab-bar::before{content:''!important;position:absolute!important;i
 body .ig-dock.tab-bar::after{content:''!important;position:absolute!important;display:block!important;pointer-events:none!important;left:18%!important;right:18%!important;top:0!important;height:1px!important;background:linear-gradient(90deg,transparent,var(--c-surface),transparent)!important;opacity:.8!important}
 body.ig-keyboard .ig-dock.tab-bar{transform:translateX(-50%) translateY(125%)!important;opacity:0!important}
 
-body .ig-dock .tab-bar-inner{position:relative!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:center!important;width:100%!important;height:52px!important;min-height:52px!important;margin:0!important;padding:0!important;gap:0!important}
+body .ig-dock .tab-bar-inner{position:relative!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;width:100%!important;height:52px!important;min-height:52px!important;margin:0!important;padding:0!important;gap:0!important}
 body .ig-dock .tab-indicator{display:none!important}
 body .ig-dock .tab-item{position:relative!important;z-index:1!important;display:grid!important;place-items:center!important;align-content:center!important;gap:2px!important;width:100%!important;height:52px!important;min-height:52px!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--c-text)!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .18s ease,transform .2s var(--ig-dock-ease),background .2s ease!important}
 body .ig-dock .tab-item:hover{color:var(--c-text-hi)!important;background:var(--c-surface-3)!important}
@@ -288,3 +288,28 @@ body .ig-dock .ig-ai-icon{filter:drop-shadow(0 1px 3px rgba(0,0,0,.23))!importan
   box-sizing:border-box!important;
 }
 @media(max-width:560px){.ai-sheet .ai-new,.ai-sheet .ai-settings{width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important}}
+
+/* 顶栏胶囊分区切换器：仅在「命理」与「星相」TAB 下按需显示 */
+.p2-top .top-sub-group{
+  display:none!important;
+  align-items:center!important;
+  gap:3px!important;
+  padding:4px!important;
+  border-radius:999px!important;
+  white-space:nowrap!important;
+}
+.p2-top .top-sub-group.is-visible{
+  display:flex!important;
+}
+.p2-top .top-sub-group .mode-top-switch{
+  border-radius:999px!important;
+  padding:0 12px!important;
+  white-space:nowrap!important;
+}
+@media(max-width:440px){
+  .p2-top .top-sub-group{gap:2px!important;padding:3px!important;max-width:calc(100vw - 144px)!important}
+  .p2-top .top-sub-group .mode-top-switch{padding:0 8px!important;font-size:11.5px!important}
+}
+@media(max-width:360px){
+  .p2-top .top-sub-group .mode-top-switch{padding:0 6px!important;font-size:11px!important}
+}

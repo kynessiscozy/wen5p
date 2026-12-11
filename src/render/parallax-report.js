@@ -1,13 +1,11 @@
 /* ============================================================
    parallax-report.js · Nano-Banana-Parallax 2.5D 视差报告页
    ------------------------------------------------------------
-   采用多图层透明 PNG/WebP 景深分层架构：
-     - Scene 1 (序章 · 命盘星穹): 3 层视差 (暮色星山 + 透明浑天仪 + 透明金云青松)
-     - Scene 2 (气场 · 五行四象): 2 层视差 (青绿山水 + 透明矿石罗盘)
-     - Gallery 1 (意象画卷): 纵向滚动驱动横向视差画廊 + 卡片内景反向位移 + 灯箱预览
-     - Scene 3 (行运 · 时空长卷): 2 层视差 (云海星台 + 透明日晷月相)
-     - Gallery 2 (双轨滚动图廊): 双向错速无限滚动图片带（响应滚动加速度）
-     - Scene 4 (终章 · 三式锦囊): 2 层视差 (静夜禅庭 + 透明青玉星印)
+   V2 丝滑衔接升级：
+     - 每个章节之间插入个性化「叙事过渡桥 (.nbp-bridge)」，承上启下自然呼吸
+     - 连续滚动三段式编排（柔和入场 0→0.18 · 清晰驻留 0.18→0.78 · 雾化退场 0.78→1.0）
+     - 横向画卷增加首尾缓动死区 (0.08→0.92) + smoothstep 曲线，彻底消除生硬卡顿
+     - 惯性阻尼 lerp (0.095) 让多图层景深、文案浮现、内景视差如丝般连贯
    ============================================================ */
 
 import { CURR_YEAR, DZ } from '../engines/shared.js';
@@ -190,12 +188,12 @@ export function renderParallaxReportSection(ctx) {
     <!-- =======================================================
          SCENE 1 · 序章 · 命盘星穹 (3 层 Nano-Banana-Parallax)
          ======================================================= -->
-    <section class="nbp-scene nbp-scene-hero" id="nbpScene1" data-nbp-scene>
+    <section class="nbp-scene nbp-scene-hero" id="nbpScene1" data-nbp-scene data-hero="1">
       <div class="nbp-stage">
         <div class="nbp-layer nbp-layer-bg" data-nbp-layer data-speed="0.18" data-scale-from="1.12" data-scale-to="1.0" data-tilt="8">
           <img src="./parallax-report/scene1-bg.webp" alt="" loading="eager">
         </div>
-        <div class="nbp-layer nbp-layer-mid" data-nbp-layer data-speed="0.46" data-scale-from="0.94" data-scale-to="1.08" data-rotate-from="-4" data-rotate-to="5" data-x-from="14" data-x-to="-16" data-tilt="22">
+        <div class="nbp-layer nbp-layer-mid" data-nbp-layer data-speed="0.46" data-scale-from="0.95" data-scale-to="1.08" data-rotate-from="-4" data-rotate-to="5" data-x-from="14" data-x-to="-16" data-tilt="22">
           <img src="./parallax-report/scene1-mid.webp" alt="" loading="eager">
         </div>
         <div class="nbp-scrim"></div>
@@ -204,7 +202,7 @@ export function renderParallaxReportSection(ctx) {
         </div>
 
         <div class="nbp-content">
-          <div class="nbp-copy nbp-reveal is-inview">
+          <div class="nbp-copy">
             <div class="nbp-kicker">✦ NANO-BANANA 2.5D 视差全景报告 · V5.0</div>
             <h2 class="nbp-title nbp-eastern">${esc(b.D.g + b.D.z)}日主 · 命盘全景卷</h2>
             <h2 class="nbp-title nbp-western">太阳${esc(sunSign)} · 星盘全景卷</h2>
@@ -251,9 +249,17 @@ export function renderParallaxReportSection(ctx) {
           <div></div>
         </div>
 
-        <div class="nbp-scroll-cue">向下滚动 · 体验多图层景深视差 ↓</div>
+        <div class="nbp-scroll-cue" id="nbpScrollCue">向下滚动 · 穿行四重景深长卷 ↓</div>
       </div>
     </section>
+
+    <!-- 叙事过渡桥 1→2 -->
+    <div class="nbp-bridge" data-nbp-bridge style="--bridge-glow:rgba(88,179,104,0.12)">
+      <div class="nbp-bridge-thread"></div>
+      <div class="nbp-bridge-eyebrow">TRANSITION · 01 → 02</div>
+      <p class="nbp-bridge-quote nbp-eastern">定下「${esc(b.D.g + b.D.z)}」日主坐标后，顺着原局气流向内看——五行偏旺与喜用调候，塑造了你独有的心智底色。</p>
+      <p class="nbp-bridge-quote nbp-western">确立太阳${esc(sunSign)}与月亮${esc(moonSign)}三核之后，我们继续潜入四象能量配比，看清情绪与决策的底层直觉。</p>
+    </div>
 
     <!-- =======================================================
          SCENE 2 · 气场 · 五行与心智画像 (2 层透明视差)
@@ -269,7 +275,7 @@ export function renderParallaxReportSection(ctx) {
         <div class="nbp-scrim nbp-scrim-soft"></div>
 
         <div class="nbp-content">
-          <div class="nbp-copy nbp-reveal">
+          <div class="nbp-copy">
             <div class="nbp-kicker">CHAPTER 02 · 能量结构与心智底色</div>
             <h2 class="nbp-title nbp-eastern">五行流转 · 喜用调候</h2>
             <h2 class="nbp-title nbp-western">四象能量 · 心理原型</h2>
@@ -325,11 +331,18 @@ export function renderParallaxReportSection(ctx) {
       </div>
     </section>
 
+    <!-- 叙事过渡桥 2→画卷 -->
+    <div class="nbp-bridge" data-nbp-bridge style="--bridge-glow:rgba(217,119,87,0.13)">
+      <div class="nbp-bridge-thread"></div>
+      <div class="nbp-bridge-eyebrow">INTERLUDE · 意象画卷</div>
+      <p class="nbp-bridge-quote">把抽象命理化作可感画面——继续向下滚动，横向画卷将随视线缓缓展开六重命盘意象。</p>
+    </div>
+
     <!-- =======================================================
          IMAGE SCROLL 1 · 纵向滚动驱动的横向视差画卷
          ======================================================= -->
     <section class="nbp-hscroll-section" id="nbpGallery" data-nbp-hscroll>
-      <div class="nbp-hscroll-sticky">
+      <div class="nbp-hscroll-sticky" id="nbpHSticky">
         <div class="nbp-hscroll-head">
           <div>
             <div class="nbp-kicker" style="margin-bottom:8px">SCROLL GALLERY · 意象画卷</div>
@@ -363,6 +376,14 @@ export function renderParallaxReportSection(ctx) {
       </div>
     </section>
 
+    <!-- 叙事过渡桥 画卷→3 -->
+    <div class="nbp-bridge" data-nbp-bridge style="--bridge-glow:rgba(230,195,126,0.14)">
+      <div class="nbp-bridge-thread"></div>
+      <div class="nbp-bridge-eyebrow">TRANSITION · 02 → 03</div>
+      <p class="nbp-bridge-quote nbp-eastern">原局是底盘，行运是时势——视线抬升至云海星台，察看${cDy ? `「${esc(cDy.g + cDy.z)}」大运与` : ''}${CURR_YEAR}流年的真实落点。</p>
+      <p class="nbp-bridge-quote nbp-western">本命星图是起点，行运周期是风向——登临云海星台，透视你第 ${esc(personalYear)} 号个人流年的核心动能。</p>
+    </div>
+
     <!-- =======================================================
          SCENE 3 · 行运 · 时空长卷 (2 层透明视差)
          ======================================================= -->
@@ -377,7 +398,7 @@ export function renderParallaxReportSection(ctx) {
         <div class="nbp-scrim"></div>
 
         <div class="nbp-content">
-          <div class="nbp-copy nbp-reveal">
+          <div class="nbp-copy">
             <div class="nbp-kicker">CHAPTER 03 · ${CURR_YEAR} 时空行运</div>
             <h2 class="nbp-title nbp-eastern">${cDy ? esc(cDy.g + cDy.z) + '大运' : '大运行运'} · ${cLn ? esc(cLn.g + cLn.z) + '流年' : CURR_YEAR + '年'}</h2>
             <h2 class="nbp-title nbp-western">个人流年 ${esc(personalYear)} · 星轨行运</h2>
@@ -414,7 +435,7 @@ export function renderParallaxReportSection(ctx) {
     </section>
 
     <!-- =======================================================
-         IMAGE SCROLL 2 · 双轨错速无限滚动图廊
+         IMAGE SCROLL 2 · 双轨错速无限滚动图廊（无缝承接行运与终章）
          ======================================================= -->
     <section class="nbp-marquee-section" id="nbpMarquee">
       <div class="nbp-marquee-head">
@@ -429,10 +450,17 @@ export function renderParallaxReportSection(ctx) {
       </div>
     </section>
 
+    <!-- 叙事过渡桥 双轨→终章 -->
+    <div class="nbp-bridge" data-nbp-bridge style="--bridge-glow:rgba(126,168,150,0.13)">
+      <div class="nbp-bridge-thread"></div>
+      <div class="nbp-bridge-eyebrow">FINALE · 归于当下</div>
+      <p class="nbp-bridge-quote">万象流转终须落到日常抉择——步入静夜禅庭，收束三式参判与可执行锦囊。</p>
+    </div>
+
     <!-- =======================================================
          SCENE 4 · 终章 · 三式参判与行动锦囊 (2 层透明视差)
          ======================================================= -->
-    <section class="nbp-scene" id="nbpScene4" data-nbp-scene>
+    <section class="nbp-scene" id="nbpScene4" data-nbp-scene data-finale="1">
       <div class="nbp-stage">
         <div class="nbp-layer nbp-layer-bg" data-nbp-layer data-speed="0.18" data-scale-from="1.10" data-scale-to="1.0" data-tilt="7">
           <img src="./parallax-report/scene4-bg.webp" alt="" loading="lazy">
@@ -443,7 +471,7 @@ export function renderParallaxReportSection(ctx) {
         <div class="nbp-scrim nbp-scrim-soft"></div>
 
         <div class="nbp-content">
-          <div class="nbp-copy nbp-reveal">
+          <div class="nbp-copy">
             <div class="nbp-kicker">EPILOGUE · 终章与行动锦囊</div>
             <h2 class="nbp-title nbp-eastern">三式参判 · 落到行动</h2>
             <h2 class="nbp-title nbp-western">星图合参 · 落到行动</h2>
@@ -519,7 +547,7 @@ export function renderParallaxReportSection(ctx) {
 }
 
 /* ============================================================
-   Nano-Banana-Parallax 滚动 & 图片视差驱动引擎
+   Nano-Banana-Parallax 丝滑三段式滚动 & 图片视差驱动引擎
    ============================================================ */
 let _rafId = 0;
 let _cleanupFns = [];
@@ -534,6 +562,7 @@ let _state = {
   smoothMouseX: 0,
   smoothMouseY: 0,
   galleryManualOffset: 0,
+  gallerySmoothManual: 0,
   marqueeOffsetA: 0,
   marqueeOffsetB: 0,
   marqueePaused: false
@@ -545,6 +574,11 @@ function clamp(v, min, max) {
 
 function lerp(a, b, t) {
   return a + (b - a) * t;
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
 }
 
 export function unmountParallaxReportEngine() {
@@ -566,26 +600,16 @@ export function mountParallaxReportEngine() {
 
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scenes = [...root.querySelectorAll('[data-nbp-scene]')];
+  const bridges = [...root.querySelectorAll('[data-nbp-bridge]')];
   const hSection = root.querySelector('[data-nbp-hscroll]');
+  const hSticky = document.getElementById('nbpHSticky');
   const hTrack = document.getElementById('nbpHTrack');
   const hViewport = document.getElementById('nbpHViewport');
   const hProgress = document.getElementById('nbpHProgress');
   const progressFill = document.getElementById('nbpProgressFill');
+  const scrollCue = document.getElementById('nbpScrollCue');
   const railDots = [...root.querySelectorAll('.nbp-rail-dot')];
   const marqueeRows = [...root.querySelectorAll('[data-nbp-marquee]')];
-
-  // 滚动渐显观察器
-  if (typeof IntersectionObserver !== 'undefined') {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(en => {
-        if (en.isIntersecting) en.target.classList.add('is-inview');
-      });
-    }, { root: scroller, threshold: 0.14 });
-    root.querySelectorAll('.nbp-reveal').forEach(el => io.observe(el));
-    _cleanupFns.push(() => io.disconnect());
-  } else {
-    root.querySelectorAll('.nbp-reveal').forEach(el => el.classList.add('is-inview'));
-  }
 
   // 监听滚动容器
   const onScroll = () => {
@@ -616,7 +640,7 @@ export function mountParallaxReportEngine() {
     const onMove = (e) => {
       if (!dragging) return;
       const x = e.touches ? e.touches[0].clientX : e.clientX;
-      _state.galleryManualOffset = clamp(startOffset + (startX - x), -480, 480);
+      _state.galleryManualOffset = clamp(startOffset + (startX - x), -560, 560);
     };
     const onUp = () => { dragging = false; };
     hViewport.addEventListener('mousedown', onDown);
@@ -662,22 +686,38 @@ export function mountParallaxReportEngine() {
     const vh = scroller.clientHeight || window.innerHeight;
     const maxScroll = Math.max(1, scroller.scrollHeight - vh);
 
-    _state.smoothScroll = reducedMotion ? _state.targetScroll : lerp(_state.smoothScroll, _state.targetScroll, 0.14);
+    // 丝滑惯性阻尼
+    _state.smoothScroll = reducedMotion ? _state.targetScroll : lerp(_state.smoothScroll, _state.targetScroll, 0.095);
     const delta = _state.smoothScroll - _state.lastScroll;
     _state.lastScroll = _state.smoothScroll;
-    _state.velocity = lerp(_state.velocity, clamp(delta, -45, 45), 0.18);
+    _state.velocity = lerp(_state.velocity, clamp(delta, -42, 42), 0.14);
 
-    _state.smoothMouseX = lerp(_state.smoothMouseX, _state.mouseX, 0.08);
-    _state.smoothMouseY = lerp(_state.smoothMouseY, _state.mouseY, 0.08);
+    _state.smoothMouseX = lerp(_state.smoothMouseX, _state.mouseX, 0.075);
+    _state.smoothMouseY = lerp(_state.smoothMouseY, _state.mouseY, 0.075);
+    _state.gallerySmoothManual = lerp(_state.gallerySmoothManual, _state.galleryManualOffset, 0.12);
 
-    // 1. 顶部阅读进度条
+    // 1. 顶部阅读进度条 + 向下提示自动淡出
     if (progressFill) {
       const pct = clamp((_state.smoothScroll / maxScroll) * 100, 0, 100);
       progressFill.style.width = pct.toFixed(2) + '%';
     }
+    if (scrollCue) {
+      scrollCue.style.opacity = clamp(1 - _state.smoothScroll / 160, 0, 1).toFixed(2);
+    }
 
-    // 2. 更新各 2.5D 多图层视差场景
+    // 2. 章节过渡桥柔和渐显
     const scrollerRect = scroller.getBoundingClientRect();
+    if (!reducedMotion) {
+      bridges.forEach(br => {
+        const r = br.getBoundingClientRect();
+        const centerNorm = (r.top + r.height * 0.5 - scrollerRect.top) / Math.max(1, vh);
+        const vis = smoothstep(1.05, 0.55, centerNorm) * smoothstep(-0.08, 0.35, centerNorm);
+        br.style.opacity = clamp(0.18 + vis * 0.82, 0.18, 1).toFixed(3);
+        br.style.setProperty('--bridge-p', clamp(0.35 + vis * 0.65, 0.35, 1).toFixed(3));
+      });
+    }
+
+    // 3. 更新各 2.5D 多图层视差场景（入场淡入 → 驻留阅读 → 雾化退场）
     let activeChapterId = 'nbpScene1';
     let minCenterDist = Infinity;
 
@@ -685,16 +725,39 @@ export function mountParallaxReportEngine() {
       scenes.forEach(scene => {
         const rect = scene.getBoundingClientRect();
         const topRel = rect.top - scrollerRect.top;
-        const dist = Math.abs(topRel + rect.height * 0.35 - vh * 0.5);
+        const dist = Math.abs(topRel + rect.height * 0.38 - vh * 0.5);
         if (dist < minCenterDist) {
           minCenterDist = dist;
           activeChapterId = scene.id;
         }
-        // 只渲染视口附近场景，节省 GPU
-        if (topRel > vh * 1.4 || topRel + rect.height < -vh * 0.6) return;
+        if (topRel > vh * 1.45 || topRel + rect.height < -vh * 0.65) return;
 
+        const isHero = scene.dataset.hero === '1';
+        const isFinale = scene.dataset.finale === '1';
+
+        // 归一化滚动进度：包含进入前与退出后的柔和过渡区
         const travel = Math.max(1, rect.height - vh);
         const p = clamp(-topRel / travel, 0, 1);
+
+        // 入场因子（非首屏在进入视口底部→顶部的过程中平滑显影）
+        const enterRatio = isHero ? 1 : smoothstep(vh * 0.88, vh * 0.08, topRel);
+        // 退场因子（非终章在最后 22% 行程柔和淡出）
+        const exitRatio = isFinale ? 1 : (1 - smoothstep(0.76, 1.0, p));
+
+        const stage = scene.querySelector('.nbp-stage');
+        const copy = scene.querySelector('.nbp-copy');
+
+        if (stage) {
+          const stageOp = clamp(0.28 + enterRatio * 0.72, 0.28, 1) * clamp(0.32 + exitRatio * 0.68, 0.32, 1);
+          stage.style.opacity = stageOp.toFixed(3);
+        }
+
+        if (copy) {
+          const copyOp = clamp(enterRatio * exitRatio, 0, 1);
+          const copyY = (1 - enterRatio) * 28 - (1 - exitRatio) * 22;
+          copy.style.opacity = copyOp.toFixed(3);
+          copy.style.transform = `translate3d(0, ${copyY.toFixed(1)}px, 0)`;
+        }
 
         scene.querySelectorAll('[data-nbp-layer]').forEach(layer => {
           const speed = parseFloat(layer.dataset.speed || '0.25');
@@ -706,8 +769,8 @@ export function mountParallaxReportEngine() {
           const xTo = parseFloat(layer.dataset.xTo || '0');
           const tilt = parseFloat(layer.dataset.tilt || '0');
 
-          const ty = (p - 0.5) * -120 * speed + _state.smoothMouseY * tilt * -0.5;
-          const tx = lerp(xFrom, xTo, p) + _state.smoothMouseX * tilt * -0.7;
+          const ty = (p - 0.5) * -112 * speed + _state.smoothMouseY * tilt * -0.45;
+          const tx = lerp(xFrom, xTo, p) + _state.smoothMouseX * tilt * -0.65;
           const sc = lerp(sFrom, sTo, p);
           const rot = lerp(rFrom, rTo, p);
 
@@ -716,7 +779,7 @@ export function mountParallaxReportEngine() {
       });
     }
 
-    // 3. 纵向滚动驱动横向视差画卷 + 卡片内景反向位移
+    // 4. 纵向滚动驱动横向视差画卷（首尾 8% 缓冲死区 + smoothstep 丝滑衔接）
     if (hSection && hTrack && hViewport) {
       const rect = hSection.getBoundingClientRect();
       const topRel = rect.top - scrollerRect.top;
@@ -727,11 +790,19 @@ export function mountParallaxReportEngine() {
       }
 
       const travel = Math.max(1, rect.height - vh);
-      const hp = clamp(-topRel / travel, 0, 1);
+      const rawP = clamp(-topRel / travel, 0, 1);
+      // 首尾 8% 留作入场/退场缓冲，避免一碰到画卷就生硬横移
+      const easedP = smoothstep(0.06, 0.94, rawP);
       const maxX = Math.max(0, hTrack.scrollWidth - hViewport.clientWidth);
-      const shiftX = clamp(hp * maxX + _state.galleryManualOffset, 0, maxX);
+      const shiftX = clamp(easedP * maxX + _state.gallerySmoothManual, 0, maxX);
 
       if (!reducedMotion) {
+        if (hSticky) {
+          const hEnter = smoothstep(vh * 0.85, vh * 0.06, topRel);
+          const hExit = 1 - smoothstep(0.90, 1.0, rawP);
+          hSticky.style.opacity = clamp(0.25 + hEnter * hExit * 0.75, 0.25, 1).toFixed(3);
+        }
+
         hTrack.style.transform = `translate3d(${(-shiftX).toFixed(1)}px, 0, 0)`;
 
         // 卡片内图片反向视差
@@ -752,16 +823,16 @@ export function mountParallaxReportEngine() {
       }
     }
 
-    // 4. 双轨错速无限滚动图廊（响应滚动速度）
+    // 5. 双轨错速无限滚动图廊（响应滚动速度）
     if (!reducedMotion && marqueeRows.length && !_state.marqueePaused) {
-      const boost = Math.abs(_state.velocity) * 0.18;
+      const boost = Math.abs(_state.velocity) * 0.16;
       marqueeRows.forEach((row, idx) => {
         const track = row.querySelector('.nbp-marquee-track');
         if (!track) return;
         const half = track.scrollWidth / 2;
         if (half <= 0) return;
         const dir = parseFloat(row.dataset.nbpMarquee || '-1');
-        const step = (0.55 + boost) * dir;
+        const step = (0.52 + boost) * dir;
         if (idx === 0) {
           _state.marqueeOffsetA += step;
           if (_state.marqueeOffsetA <= -half) _state.marqueeOffsetA += half;
@@ -776,7 +847,7 @@ export function mountParallaxReportEngine() {
       });
     }
 
-    // 5. 同步右侧章节导航高亮
+    // 6. 同步右侧章节导航高亮
     railDots.forEach(dot => {
       dot.classList.toggle('active', dot.dataset.target === activeChapterId);
     });

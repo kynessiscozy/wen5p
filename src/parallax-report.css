@@ -1,12 +1,12 @@
 /* ============================================================
    parallax-report.css · Nano-Banana-Parallax 沉浸式视差报告页
    ------------------------------------------------------------
-   特性：
-   1. 2.5D 多图层透明 PNG/WebP 滚动视差舞台 (back / mid / fg)
-   2. 纵向滚动驱动横向画卷 + 卡片内景反向视差
-   3. 双轨错速滚动图廊（响应滚动速度）
-   4. 滚动剪裁渐显 + 桌面微倾斜景深 + 灯箱大图预览
-   5. 完整适配浅色 / 深色主题与 prefers-reduced-motion
+   V2 丝滑衔接升级：
+   1. 消除所有硬分割线，统一深邃基底 + 上下羽化渐变蒙版无缝熔接
+   2. 章节间加入诗意过渡桥 (.nbp-bridge) 与流动金线，节奏自然呼吸
+   3. 每个视差场景支持入场→驻留阅读→柔和退场三段式连续透明度/景深编排
+   4. 横向画卷增加首尾缓冲死区 (deadzone) 与卡片内景反向视差
+   5. 双轨错速滚动图廊无边界羽化融入前后章节
    ============================================================ */
 
 body.report-tab-active #page2 .p2-inner {
@@ -16,6 +16,7 @@ body.report-tab-active #page2 .p2-inner {
 
 body.report-tab-active #page2 .p2-scroll {
   padding-bottom: calc(var(--ig-dock-height, 66px) + env(safe-area-inset-bottom, 0px) + 24px) !important;
+  scroll-behavior: smooth;
 }
 
 #s-report {
@@ -28,11 +29,7 @@ body.report-tab-active #page2 .p2-scroll {
 .nbp-root {
   position: relative;
   width: 100%;
-  background: #0e1118;
-}
-
-[data-theme="light"] .nbp-root {
-  background: #171512;
+  background: #0b0d13;
 }
 
 /* 顶部阅读进度细条 */
@@ -43,7 +40,7 @@ body.report-tab-active #page2 .p2-scroll {
   width: 100%;
   height: 3px;
   z-index: 35;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
   pointer-events: none;
 }
 
@@ -51,8 +48,8 @@ body.report-tab-active #page2 .p2-scroll {
   height: 100%;
   width: 0%;
   background: linear-gradient(90deg, #e89b80, #d97757, #e6c37e);
-  box-shadow: 0 0 12px rgba(217, 119, 87, 0.7);
-  transition: width 80ms linear;
+  box-shadow: 0 0 12px rgba(217, 119, 87, 0.72);
+  transition: width 90ms linear;
 }
 
 /* 右侧悬浮章节导航点 */
@@ -64,13 +61,13 @@ body.report-tab-active #page2 .p2-scroll {
   z-index: 34;
   display: none;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 7px;
+  gap: 11px;
+  padding: 11px 7px;
   border-radius: 999px;
-  background: rgba(14, 17, 24, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(11, 13, 19, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 body.report-tab-active .nbp-rail {
@@ -79,22 +76,22 @@ body.report-tab-active .nbp-rail {
 
 .nbp-rail-dot {
   position: relative;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   padding: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(245, 242, 234, 0.48);
+  border: 1.5px solid rgba(245, 242, 234, 0.42);
   background: transparent;
   cursor: pointer;
-  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, border-color 0.3s ease;
 }
 
 .nbp-rail-dot:hover,
 .nbp-rail-dot.active {
   background: #e6c37e;
   border-color: #f7dfb0;
-  transform: scale(1.28);
-  box-shadow: 0 0 10px rgba(230, 195, 126, 0.65);
+  transform: scale(1.32);
+  box-shadow: 0 0 12px rgba(230, 195, 126, 0.7);
 }
 
 .nbp-rail-dot::before {
@@ -103,16 +100,16 @@ body.report-tab-active .nbp-rail {
   right: 18px;
   top: 50%;
   transform: translateY(-50%) translateX(6px);
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(14, 17, 24, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(11, 13, 19, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #f5f2ea;
   font-size: 11px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.22s ease, transform 0.22s ease;
 }
 
 .nbp-rail-dot:hover::before {
@@ -121,17 +118,71 @@ body.report-tab-active .nbp-rail {
 }
 
 /* ============================================================
+   章节过渡桥 (.nbp-bridge)：消除场景切换突兀感，承上启下
+   ============================================================ */
+.nbp-bridge {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  padding: 58px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(180deg, #0b0d13 0%, rgba(16, 19, 28, 0.96) 50%, #0b0d13 100%);
+  overflow: hidden;
+}
+
+.nbp-bridge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 52% 68% at 50% 50%, var(--bridge-glow, rgba(230, 195, 126, 0.11)), transparent 74%);
+}
+
+.nbp-bridge-thread {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(180deg, transparent, rgba(230, 195, 126, 0.65), transparent);
+  margin-bottom: 14px;
+  transform-origin: top center;
+  transform: scaleY(var(--bridge-p, 1));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nbp-bridge-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(243, 215, 155, 0.78);
+  margin-bottom: 8px;
+}
+
+.nbp-bridge-quote {
+  max-width: 560px;
+  font-family: var(--serif, "Noto Serif SC", serif);
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 400;
+  line-height: 1.75;
+  color: rgba(251, 248, 241, 0.88);
+  margin: 0;
+}
+
+/* ============================================================
    2.5D 多图层视差场景 (Nano-Banana-Parallax Scenes)
    ============================================================ */
 .nbp-scene {
   position: relative;
   width: 100%;
-  min-height: 132vh;
+  min-height: 146vh;
   isolation: isolate;
+  background: #0b0d13;
 }
 
 .nbp-scene-hero {
-  min-height: 138vh;
+  min-height: 152vh;
 }
 
 .nbp-stage {
@@ -144,14 +195,43 @@ body.report-tab-active .nbp-rail {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0e1118;
+  background: #0b0d13;
+  will-change: opacity;
+}
+
+/* 上下边缘羽化蒙版：让所有场景自然融化进 #0b0d13 基底，零硬边界 */
+.nbp-stage::before,
+.nbp-stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.nbp-stage::before {
+  top: 0;
+  height: 128px;
+  background: linear-gradient(180deg, #0b0d13 0%, rgba(11, 13, 19, 0.64) 44%, transparent 100%);
+}
+
+.nbp-stage::after {
+  bottom: 0;
+  height: 150px;
+  background: linear-gradient(0deg, #0b0d13 0%, rgba(11, 13, 19, 0.72) 42%, transparent 100%);
+}
+
+.nbp-scene-hero .nbp-stage::before {
+  height: 72px;
+  background: linear-gradient(180deg, rgba(11, 13, 19, 0.65) 0%, transparent 100%);
 }
 
 .nbp-layer {
   position: absolute;
-  inset: -8% -4%;
+  inset: -9% -4%;
   width: 108%;
-  height: 116%;
+  height: 118%;
   pointer-events: none;
   will-change: transform, opacity;
   transform-origin: center center;
@@ -175,7 +255,7 @@ body.report-tab-active .nbp-rail {
   inset: -4% -2%;
   width: 104%;
   height: 108%;
-  filter: drop-shadow(0 20px 44px rgba(0, 0, 0, 0.42));
+  filter: drop-shadow(0 22px 46px rgba(0, 0, 0, 0.44));
 }
 
 .nbp-layer-mid img {
@@ -195,21 +275,21 @@ body.report-tab-active .nbp-rail {
   object-position: center bottom;
 }
 
-/* 方向性文字可读遮罩：左重右轻，让右侧透明主体物透出 */
+/* 方向性文字可读遮罩：左重右轻，保留右侧透明物体景深通透感 */
 .nbp-scrim {
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(10, 13, 22, 0.84) 0%, rgba(10, 13, 22, 0.62) 48%, rgba(10, 13, 22, 0.24) 100%),
-    linear-gradient(180deg, rgba(10, 13, 22, 0.42) 0%, transparent 22%, transparent 74%, rgba(10, 13, 22, 0.88) 100%);
+    linear-gradient(90deg, rgba(11, 13, 19, 0.86) 0%, rgba(11, 13, 19, 0.62) 48%, rgba(11, 13, 19, 0.22) 100%),
+    radial-gradient(ellipse 80% 70% at 78% 50%, rgba(230, 195, 126, 0.06), transparent 65%);
 }
 
 .nbp-scrim-soft {
   background:
-    linear-gradient(90deg, rgba(16, 18, 20, 0.84) 0%, rgba(16, 18, 20, 0.58) 52%, rgba(16, 18, 20, 0.20) 100%),
-    linear-gradient(180deg, rgba(14, 17, 24, 0.52) 0%, transparent 20%, transparent 75%, rgba(14, 17, 24, 0.90) 100%);
+    linear-gradient(90deg, rgba(11, 13, 19, 0.85) 0%, rgba(11, 13, 19, 0.58) 52%, rgba(11, 13, 19, 0.18) 100%),
+    radial-gradient(ellipse 80% 70% at 78% 50%, rgba(217, 119, 87, 0.06), transparent 65%);
 }
 
 /* 场景内容容器 */
@@ -238,7 +318,7 @@ body.report-tab-active .nbp-rail {
   padding: 5px 13px;
   border-radius: 999px;
   background: rgba(230, 195, 126, 0.14);
-  border: 1px solid rgba(230, 195, 126, 0.36);
+  border: 1px solid rgba(230, 195, 126, 0.34);
   color: #f3d79b;
   font-size: 11.5px;
   font-weight: 600;
@@ -265,15 +345,15 @@ body.report-tab-active .nbp-rail {
   margin-bottom: 20px;
 }
 
-/* 玻璃数据卡片（保证高对比度） */
+/* 玻璃数据卡片 */
 .nbp-card {
   padding: 18px 20px;
   border-radius: 20px;
-  background: rgba(16, 19, 28, 0.68);
+  background: rgba(14, 17, 26, 0.66);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
 }
 
 .nbp-pillars {
@@ -366,7 +446,7 @@ body.report-tab-active .nbp-rail {
   color: #fbf8f1;
   cursor: pointer;
   backdrop-filter: blur(12px);
-  transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+  transition: transform 0.24s ease, background 0.24s ease, border-color 0.24s ease;
 }
 
 .nbp-btn:hover {
@@ -388,20 +468,21 @@ body.report-tab-active .nbp-rail {
 
 .nbp-scroll-cue {
   position: absolute;
-  bottom: 22px;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  padding: 6px 15px;
   border-radius: 999px;
-  background: rgba(14, 17, 24, 0.62);
+  background: rgba(11, 13, 19, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 11.5px;
-  color: rgba(245, 242, 234, 0.8);
+  color: rgba(245, 242, 234, 0.82);
   letter-spacing: 0.08em;
+  transition: opacity 0.4s ease;
   animation: nbpFloatCue 2.4s ease-in-out infinite;
 }
 
@@ -522,15 +603,16 @@ body.report-tab-active .nbp-rail {
 
 /* ============================================================
    图片滚动效果 1：纵向滚动驱动的横向视差画卷 (.nbp-hscroll)
+   无硬边框，采用柔和辉光与首尾缓冲死区丝滑衔接到上下场景
    ============================================================ */
 .nbp-hscroll-section {
   position: relative;
   width: 100%;
-  min-height: 185vh;
-  background: radial-gradient(ellipse at 20% 20%, rgba(217, 119, 87, 0.14), transparent 55%),
-              linear-gradient(180deg, #0e1118 0%, #151924 50%, #0e1118 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  min-height: 196vh;
+  background:
+    radial-gradient(ellipse 64% 48% at 24% 45%, rgba(217, 119, 87, 0.13), transparent 68%),
+    radial-gradient(ellipse 56% 44% at 78% 58%, rgba(230, 195, 126, 0.10), transparent 70%),
+    linear-gradient(180deg, #0b0d13 0%, #121622 48%, #0b0d13 100%);
 }
 
 .nbp-hscroll-sticky {
@@ -543,6 +625,7 @@ body.report-tab-active .nbp-rail {
   justify-content: center;
   overflow: hidden;
   padding: 24px 0 32px;
+  will-change: opacity, transform;
 }
 
 .nbp-hscroll-head {
@@ -572,7 +655,7 @@ body.report-tab-active .nbp-rail {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: background 0.22s ease, transform 0.22s ease;
 }
 
 .nbp-circle-btn:hover {
@@ -584,8 +667,10 @@ body.report-tab-active .nbp-rail {
 .nbp-hscroll-viewport {
   width: 100%;
   overflow: hidden;
-  padding: 8px 0 18px;
+  padding: 10px 0 18px;
   cursor: grab;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
 }
 
 .nbp-hscroll-viewport:active {
@@ -606,11 +691,11 @@ body.report-tab-active .nbp-rail {
   flex: 0 0 auto;
   border-radius: 22px;
   overflow: hidden;
-  background: #171b26;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
+  background: rgba(20, 24, 36, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.42);
   cursor: pointer;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
 }
 
 .nbp-gallery-card:hover {
@@ -626,7 +711,6 @@ body.report-tab-active .nbp-rail {
   background: #0d1018;
 }
 
-/* 卡片内部图片做反向视差平移 */
 .nbp-gallery-frame img.nbp-g-bg {
   position: absolute;
   inset: -4% -12%;
@@ -660,7 +744,7 @@ body.report-tab-active .nbp-rail {
   z-index: 3;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(12, 15, 22, 0.72);
+  background: rgba(11, 13, 19, 0.72);
   border: 1px solid rgba(230, 195, 126, 0.35);
   color: #f3d79b;
   font-size: 11px;
@@ -692,16 +776,16 @@ body.report-tab-active .nbp-rail {
   height: 3px;
   margin: 14px auto 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.10);
   overflow: hidden;
 }
 
 .nbp-hscroll-meter-fill {
   height: 100%;
-  width: 15%;
+  width: 12%;
   border-radius: inherit;
   background: linear-gradient(90deg, #d97757, #e6c37e);
-  transition: width 80ms linear;
+  transition: width 90ms linear;
 }
 
 /* ============================================================
@@ -710,14 +794,16 @@ body.report-tab-active .nbp-rail {
 .nbp-marquee-section {
   position: relative;
   width: 100%;
-  padding: 52px 0 58px;
-  background: linear-gradient(180deg, #0e1118 0%, #141720 50%, #0e1118 100%);
+  padding: 32px 0 42px;
+  background:
+    radial-gradient(ellipse 60% 60% at 50% 50%, rgba(230, 195, 126, 0.08), transparent 72%),
+    linear-gradient(180deg, #0b0d13 0%, #101420 50%, #0b0d13 100%);
   overflow: hidden;
 }
 
 .nbp-marquee-head {
   max-width: 1060px;
-  margin: 0 auto 24px;
+  margin: 0 auto 22px;
   padding: 0 28px;
   display: flex;
   flex-wrap: wrap;
@@ -728,13 +814,13 @@ body.report-tab-active .nbp-rail {
 
 .nbp-marquee-head h3 {
   font-family: var(--serif, "Noto Serif SC", serif);
-  font-size: 22px;
+  font-size: 21px;
   color: #fbf8f1;
 }
 
 .nbp-marquee-head span {
   font-size: 12.5px;
-  color: rgba(245, 242, 234, 0.62);
+  color: rgba(245, 242, 234, 0.60);
 }
 
 .nbp-marquee-row {
@@ -743,8 +829,8 @@ body.report-tab-active .nbp-rail {
   width: 100%;
   overflow: hidden;
   margin-bottom: 14px;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
 }
 
 .nbp-marquee-track {
@@ -761,10 +847,10 @@ body.report-tab-active .nbp-rail {
   flex: 0 0 auto;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  background: #1a1f2d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #171c29;
   cursor: pointer;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
 }
 
 .nbp-strip-card:hover {
@@ -782,14 +868,14 @@ body.report-tab-active .nbp-rail {
 .nbp-strip-card.is-art img {
   object-fit: contain;
   padding: 14px;
-  background: radial-gradient(circle at 50% 40%, rgba(230, 195, 126, 0.18), rgba(16, 20, 30, 0.94));
+  background: radial-gradient(circle at 50% 40%, rgba(230, 195, 126, 0.18), rgba(14, 18, 28, 0.94));
 }
 
 .nbp-strip-caption {
   position: absolute;
   inset: auto 0 0 0;
   padding: 18px 11px 9px;
-  background: linear-gradient(180deg, transparent 0%, rgba(10, 13, 20, 0.88) 100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(11, 13, 19, 0.88) 100%);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -849,8 +935,8 @@ body.report-tab-active .nbp-rail {
 /* 滚动入场渐显 */
 .nbp-reveal {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(20px);
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nbp-reveal.is-inview {
@@ -955,8 +1041,11 @@ body:not([data-system-mode]) #s-report .nbp-western { display: none !important; 
   .nbp-rail {
     display: none !important;
   }
+  .nbp-bridge {
+    padding: 42px 18px;
+  }
   .nbp-scene {
-    min-height: 122vh;
+    min-height: 130vh;
   }
   .nbp-stage {
     min-height: 620px;
@@ -969,7 +1058,7 @@ body:not([data-system-mode]) #s-report .nbp-western { display: none !important; 
   .nbp-scrim,
   .nbp-scrim-soft {
     background:
-      linear-gradient(180deg, rgba(10, 13, 22, 0.22) 0%, rgba(10, 13, 22, 0.62) 45%, rgba(10, 13, 22, 0.94) 100%);
+      linear-gradient(180deg, rgba(11, 13, 19, 0.22) 0%, rgba(11, 13, 19, 0.62) 45%, rgba(11, 13, 19, 0.94) 100%);
   }
   .nbp-content {
     grid-template-columns: 1fr;
@@ -1000,10 +1089,14 @@ body:not([data-system-mode]) #s-report .nbp-western { display: none !important; 
 
 @media (prefers-reduced-motion: reduce) {
   .nbp-layer,
+  .nbp-stage,
+  .nbp-copy,
+  .nbp-hscroll-sticky,
   .nbp-hscroll-track,
   .nbp-marquee-track,
   .nbp-gallery-frame img {
     transform: none !important;
+    opacity: 1 !important;
   }
   .nbp-scroll-cue {
     animation: none !important;

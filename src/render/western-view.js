@@ -402,9 +402,140 @@ function renderAstroWheelSvg(chart) {
   </div>`;
 }
 
+/* ============================================================
+   天文浮雕星章生成器 (Museum-Grade Celestial Medallion SVGs)
+   ============================================================ */
+
+const PLANET_PALETTE = {
+  Sun:     { c1: '#ffe6b3', c2: '#e28f48', ring: 'rgba(244,186,108,0.65)', bg: '#261a10' },
+  Moon:    { c1: '#eef5ff', c2: '#7fa7d4', ring: 'rgba(154,195,235,0.65)', bg: '#111a28' },
+  Asc:     { c1: '#fce0e8', c2: '#c97e92', ring: 'rgba(218,148,168,0.65)', bg: '#23131b' },
+  Mercury: { c1: '#e6f2ef', c2: '#7ab8a8', ring: 'rgba(138,200,185,0.6)',  bg: '#11211e' },
+  Venus:   { c1: '#fde5d8', c2: '#d98a73', ring: 'rgba(228,158,136,0.62)', bg: '#241612' },
+  Mars:    { c1: '#ffd9ce', c2: '#d9634b', ring: 'rgba(224,116,92,0.62)',  bg: '#26120f' },
+  Jupiter: { c1: '#f8e6c2', c2: '#c9934c', ring: 'rgba(216,168,98,0.62)',  bg: '#22190e' },
+  Saturn:  { c1: '#efe4cf', c2: '#a8926d', ring: 'rgba(196,174,132,0.62)', bg: '#1d1812' },
+  Uranus:  { c1: '#dcf5fb', c2: '#5eaec4', ring: 'rgba(116,196,216,0.6)',  bg: '#0f1f26' },
+  Neptune: { c1: '#dde6ff', c2: '#6b7fd1', ring: 'rgba(132,148,224,0.6)',  bg: '#121629' },
+  Pluto:   { c1: '#eadcff', c2: '#9a74c4', ring: 'rgba(170,136,210,0.6)',  bg: '#1b1326' }
+};
+
+/** 太阳/月亮/上升 · 78px 天文星盘浮雕徽章（暗夜星云底 + 刻度环 + 真实星图 + 星座金纹） */
+function renderCoreMedallionSvg(role, signId, accent, glowRgba) {
+  const uid = `cm_${role}_${signId}`;
+  const path = ZODIAC_SVG_PATHS[(signId || '').toLowerCase()] || ZODIAC_SVG_PATHS.aries;
+  const starMap = zodiacArtSVG(signId, {
+    size: 54,
+    starColor: '#ffffff',
+    lineColor: glowRgba,
+    bg: 'none',
+    strokeWidth: 0.75,
+    starScale: 0.9
+  });
+  const starInner = starMap.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+
+  const roleRing = role === 'sun'
+    ? `<circle cx="40" cy="40" r="35.5" fill="none" stroke="${accent}" stroke-width="0.9" stroke-dasharray="1.5 4.2" opacity="0.72"/>`
+    : role === 'moon'
+    ? `<path d="M 40 5 A 35 35 0 1 1 16 65" fill="none" stroke="${accent}" stroke-width="1.05" stroke-linecap="round" opacity="0.75"/>`
+    : `<circle cx="40" cy="40" r="35.5" fill="none" stroke="${accent}" stroke-width="0.8" stroke-dasharray="6 4" opacity="0.65"/><line x1="8" y1="40" x2="72" y2="40" stroke="${accent}" stroke-width="0.6" opacity="0.32"/>`;
+
+  return `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <defs>
+      <radialGradient id="${uid}_bg" cx="50%" cy="38%" r="62%">
+        <stop offset="0%" stop-color="${accent}" stop-opacity="0.24"/>
+        <stop offset="52%" stop-color="#141a2b" stop-opacity="0.94"/>
+        <stop offset="100%" stop-color="#090c14" stop-opacity="0.98"/>
+      </radialGradient>
+      <linearGradient id="${uid}_st" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff4de"/>
+        <stop offset="55%" stop-color="${accent}"/>
+        <stop offset="100%" stop-color="#fff0d4" stop-opacity="0.85"/>
+      </linearGradient>
+    </defs>
+    <circle cx="40" cy="40" r="38" fill="none" stroke="${accent}" stroke-opacity="0.28" stroke-width="0.9"/>
+    ${roleRing}
+    <circle cx="40" cy="40" r="31.5" fill="url(#${uid}_bg)" stroke="${accent}" stroke-opacity="0.52" stroke-width="1.15"/>
+    <circle cx="40" cy="40" r="28" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.7"/>
+    <g transform="translate(13,13)" opacity="0.48">${starInner}</g>
+    <g transform="translate(40,40) scale(1.22) translate(-12,-12)" fill="none" stroke="url(#${uid}_st)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path d="${path}"/>
+    </g>
+    <circle cx="40" cy="4.5" r="1.6" fill="${accent}"/>
+    <circle cx="40" cy="75.5" r="1.2" fill="${accent}" opacity="0.55"/>
+  </svg>`;
+}
+
+/** 十大星曜 · 38px 天体浮雕星章 */
+function renderPlanetOrbSvg(planetKey) {
+  const pal = PLANET_PALETTE[planetKey] || PLANET_PALETTE.Sun;
+  const uid = `po_${planetKey}`;
+  const ringExtra = planetKey === 'Saturn'
+    ? `<ellipse cx="20" cy="20" rx="18" ry="5.5" transform="rotate(-22 20 20)" fill="none" stroke="${pal.c1}" stroke-opacity="0.55" stroke-width="1"/>`
+    : planetKey === 'Sun'
+    ? `<circle cx="20" cy="20" r="18.2" fill="none" stroke="${pal.c1}" stroke-opacity="0.42" stroke-width="0.9" stroke-dasharray="1.4 3.4"/>`
+    : `<circle cx="20" cy="20" r="18" fill="none" stroke="${pal.ring}" stroke-width="0.85" stroke-dasharray="14 6"/>`;
+
+  return `<svg viewBox="0 0 40 40" aria-hidden="true">
+    <defs>
+      <radialGradient id="${uid}_g" cx="35%" cy="30%" r="72%">
+        <stop offset="0%" stop-color="${pal.c2}" stop-opacity="0.34"/>
+        <stop offset="60%" stop-color="${pal.bg}" stop-opacity="0.95"/>
+        <stop offset="100%" stop-color="#090c14" stop-opacity="0.98"/>
+      </radialGradient>
+    </defs>
+    ${ringExtra}
+    <circle cx="20" cy="20" r="15.2" fill="url(#${uid}_g)" stroke="${pal.ring}" stroke-width="1.15"/>
+    <circle cx="20" cy="20" r="13" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.6"/>
+    ${getPlanetSvgNode(planetKey, 20, 20, 0.72, pal.c1)}
+  </svg>`;
+}
+
+/** 四象元素 · 30px 炼金术几何星印 */
+function renderAlchemicalElemSvg(elemKey, color) {
+  const uid = `ae_${elemKey}`;
+  let glyph = '';
+  if (elemKey === 'fire') {
+    glyph = `<polygon points="16,7.5 23.5,21.5 8.5,21.5" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="1.45" stroke-linejoin="round"/><circle cx="16" cy="17.2" r="1.4" fill="${color}"/>`;
+  } else if (elemKey === 'earth') {
+    glyph = `<polygon points="8.5,10 23.5,10 16,23.8" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="1.45" stroke-linejoin="round"/><line x1="10.2" y1="18.2" x2="21.8" y2="18.2" stroke="${color}" stroke-width="1.35" stroke-linecap="round"/>`;
+  } else if (elemKey === 'air') {
+    glyph = `<polygon points="16,7.8 23.5,21.8 8.5,21.8" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="1.45" stroke-linejoin="round"/><line x1="10.2" y1="13.8" x2="21.8" y2="13.8" stroke="${color}" stroke-width="1.35" stroke-linecap="round"/>`;
+  } else {
+    glyph = `<polygon points="8.5,10 23.5,10 16,23.8" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="1.45" stroke-linejoin="round"/><circle cx="16" cy="14.2" r="1.4" fill="${color}"/>`;
+  }
+  return `<svg viewBox="0 0 32 32" aria-hidden="true">
+    <defs>
+      <radialGradient id="${uid}_bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#0d111c" stop-opacity="0.92"/>
+      </radialGradient>
+    </defs>
+    <circle cx="16" cy="16" r="14.5" fill="url(#${uid}_bg)" stroke="${color}" stroke-opacity="0.48" stroke-width="1"/>
+    <circle cx="16" cy="16" r="12.2" fill="none" stroke="${color}" stroke-opacity="0.18" stroke-width="0.6" stroke-dasharray="2 2"/>
+    ${glyph}
+  </svg>`;
+}
+
+/** 深度性格与生活指南 · 34px 精工双色星象微章 */
+function renderInsightBadgeSvg(type) {
+  const map = {
+    star:     { c: '#e8b366', bg: 'rgba(232,179,102,0.14)', path: '<path d="M17 7.5 L19.2 14.3 L26 16.5 L19.2 18.7 L17 25.5 L14.8 18.7 L8 16.5 L14.8 14.3 Z" fill="rgba(232,179,102,0.22)" stroke="#e8b366" stroke-width="1.4" stroke-linejoin="round"/><circle cx="17" cy="16.5" r="1.7" fill="#fff2d6"/>' },
+    strength: { c: '#6ec28b', bg: 'rgba(110,194,139,0.14)', path: '<polygon points="17,7.5 25,12 25,21 17,25.5 9,21 9,12" fill="rgba(110,194,139,0.18)" stroke="#6ec28b" stroke-width="1.4" stroke-linejoin="round"/><path d="M13.5 16.8 L16 19.3 L21 14" fill="none" stroke="#e3faeb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' },
+    warning:  { c: '#e08963', bg: 'rgba(224,137,99,0.14)',  path: '<circle cx="17" cy="16.5" r="8.2" fill="rgba(224,137,99,0.16)" stroke="#e08963" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M17 12.2 V17.2" stroke="#ffe7dc" stroke-width="1.65" stroke-linecap="round"/><circle cx="17" cy="20.4" r="1.15" fill="#ffe7dc"/>' },
+    career:   { c: '#7fb3de', bg: 'rgba(127,179,222,0.14)', path: '<circle cx="17" cy="16.5" r="7.8" fill="rgba(127,179,222,0.16)" stroke="#7fb3de" stroke-width="1.35"/><polygon points="17,10.5 19.2,16.5 17,22.5 14.8,16.5" fill="rgba(225,241,255,0.28)" stroke="#d9edff" stroke-width="1.2" stroke-linejoin="round"/>' },
+    love:     { c: '#db93a8', bg: 'rgba(219,147,168,0.14)', path: '<circle cx="14.2" cy="16.5" r="5.6" fill="rgba(219,147,168,0.16)" stroke="#db93a8" stroke-width="1.35"/><circle cx="19.8" cy="16.5" r="5.6" fill="rgba(219,147,168,0.16)" stroke="#f7dce4" stroke-width="1.35"/>' }
+  };
+  const cfg = map[type] || map.star;
+  return `<svg viewBox="0 0 34 34" aria-hidden="true">
+    <rect x="1.5" y="1.5" width="31" height="31" rx="10" fill="${cfg.bg}" stroke="${cfg.c}" stroke-opacity="0.38" stroke-width="1"/>
+    ${cfg.path}
+  </svg>`;
+}
+
 /* —— SVG 工具函数：绘制六维潜能雷达图 —— */
 function renderRadarSvg(radar) {
-  const size = 220, cx = 110, cy = 110, rMax = 78;
+  const size = 236, cx = 118, cy = 118, rMax = 80;
   const items = [
     { label: '行动力', val: radar.action },
     { label: '同理心', val: radar.empathy },
@@ -415,46 +546,51 @@ function renderRadarSvg(radar) {
   ];
   const count = items.length;
 
-  // 背景六边形网格
   const gridLevels = [0.25, 0.5, 0.75, 1.0].map(lvl => {
     const pts = Array.from({ length: count }, (_, i) => {
       const a = (i * 60 - 90) * Math.PI / 180;
       return `${(cx + rMax * lvl * Math.cos(a)).toFixed(1)},${(cy + rMax * lvl * Math.sin(a)).toFixed(1)}`;
     }).join(' ');
-    return `<polygon points="${pts}" fill="none" stroke="var(--c-border)" stroke-width="0.8" ${lvl === 1 ? '' : 'stroke-dasharray="2 3"'}/>`;
+    return `<polygon points="${pts}" fill="none" stroke="var(--c-border)" stroke-width="${lvl === 1 ? '1' : '0.75'}" ${lvl === 1 ? '' : 'stroke-dasharray="2 3"'}/>`;
   }).join('');
 
-  // 轴线
   const axisLines = Array.from({ length: count }, (_, i) => {
     const a = (i * 60 - 90) * Math.PI / 180;
     const x2 = cx + rMax * Math.cos(a), y2 = cy + rMax * Math.sin(a);
-    return `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="var(--c-border)" stroke-width="0.8"/>`;
+    return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--c-border)" stroke-width="0.75"/>`;
   }).join('');
 
-  // 数据多边形
   const dataPts = items.map((it, i) => {
     const a = (i * 60 - 90) * Math.PI / 180;
     const r = rMax * (it.val / 100);
     return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
   }).join(' ');
 
-  // 标签
   const labels = items.map((it, i) => {
     const a = (i * 60 - 90) * Math.PI / 180;
-    const lx = cx + (rMax + 18) * Math.cos(a);
-    const ly = cy + (rMax + 18) * Math.sin(a);
-    return `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--c-text-2)">${it.label} <tspan font-weight="bold" fill="var(--ac-text)">${it.val}</tspan></text>`;
+    const lx = cx + (rMax + 20) * Math.cos(a);
+    const ly = cy + (rMax + 20) * Math.sin(a);
+    return `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--c-text-2)">${it.label} <tspan font-weight="700" fill="var(--ac-text)">${it.val}</tspan></text>`;
   }).join('');
 
   return `<div class="w-radar-box">
     <svg viewBox="0 0 ${size} ${size}" class="w-radar-svg">
+      <defs>
+        <radialGradient id="wRadarFill" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#f2c484" stop-opacity="0.42"/>
+          <stop offset="100%" stop-color="#d97757" stop-opacity="0.16"/>
+        </radialGradient>
+      </defs>
+      <circle cx="${cx}" cy="${cy}" r="${rMax + 5}" fill="none" stroke="var(--c-border)" stroke-width="0.6" stroke-dasharray="1.5 4"/>
       ${gridLevels}
       ${axisLines}
-      <polygon points="${dataPts}" fill="rgba(217, 119, 87, 0.28)" stroke="var(--ac)" stroke-width="2"/>
+      <polygon points="${dataPts}" fill="url(#wRadarFill)" stroke="var(--ac)" stroke-width="1.8" stroke-linejoin="round"/>
       ${items.map((it, i) => {
         const a = (i * 60 - 90) * Math.PI / 180;
         const r = rMax * (it.val / 100);
-        return `<circle cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="3" fill="var(--ac)"/>`;
+        const px = (cx + r * Math.cos(a)).toFixed(1);
+        const py = (cy + r * Math.sin(a)).toFixed(1);
+        return `<circle cx="${px}" cy="${py}" r="5.5" fill="var(--ac)" opacity="0.2"/><circle cx="${px}" cy="${py}" r="2.8" fill="var(--ac)" stroke="var(--c-surface)" stroke-width="1"/>`;
       }).join('')}
       ${labels}
     </svg>
@@ -478,7 +614,7 @@ export function renderWesternAstrologySection(ctx) {
 
   let H = '';
 
-  // 沉浸式 3D 罗盘:核心信息直接叠在场景上(不再单独设横幅卡)
+  // 沉浸式 3D 星盘罗盘
   ensureW3D(); syncWestern3D();
   window.__w3dData = window.__w3dData || {};
   window.__w3dData.astro = { planets: chart.planets, aspects: chart.aspects || [], sun: chart.sun, moon: chart.moon, asc: chart.asc };
@@ -487,41 +623,40 @@ export function renderWesternAstrologySection(ctx) {
     '<div class="w3d-loading"><span class="w3d-load-ring"></span><span>星空正在编译中...</span></div>' +
     '<div class="w3d-ov">' +
       '<div class="w3d-ov-chips">' +
-        '<span>☉ 太阳 ' + sun.name + '</span>' +
-        '<span>☽ 月亮 ' + moon.name + '</span>' +
-        '<span>ASC 上升 ' + asc.name + '</span>' +
+        '<span><i class="w3d-chip-dot" style="background:#f2b063"></i>太阳 ' + sun.name + '</span>' +
+        '<span><i class="w3d-chip-dot" style="background:#90bce6"></i>月亮 ' + moon.name + '</span>' +
+        '<span><i class="w3d-chip-dot" style="background:#d995a8"></i>上升 ' + asc.name + '</span>' +
       '</div>' +
       '<div class="w3d-ov-take"><b>核心气质</b>' + sun.tag + '。主导能量为' + chart.dominantElem.name + '，在' + sun.career.slice(0, 24) + '等领域展现天赋优势。</div>' +
     '</div>' +
   '</div>';
 
-  // 视觉化本命星盘圆盘大卡 (Visual Natal Wheel)
+  // 三核本命坐标大卡 (太阳 / 月亮 / 上升 · 天文浮雕星章)
   H += '<div class="glass card-2 western-card" data-card="astro-core" data-system="western">' +
     '<div class="card-hd">' +
-      '' +
       '<div>' +
-        '' +
-        '<div class="card-st">太阳 / 月亮 / 上升 · 驱动与情感与第一名片</div>' +
+        '<div class="card-tt">三核本命坐标</div>' +
+        '<div class="card-st">太阳本我 · 月亮情感 · 上升第一名片</div>' +
       '</div>' +
     '</div>' +
-    '<div class="w-trio-grid" style="margin-top:14px">' +
+    '<div class="w-trio-grid">' +
       '<div class="w-trio-card sun">' +
-        '<div class="kicker">' + getWesternSvgIcon('sun', 14) + ' 太阳星座 · 本我驱动</div>' +
-        '<div class="symbol">' + getZodiacSvg(sun.id, 38, '#d97757') + '</div>' +
+        '<div class="w-trio-kicker-pill"><i class="w-trio-kicker-dot" style="background:#f2b063"></i>太阳星座 · 本我驱动</div>' +
+        '<div class="w-trio-medallion">' + renderCoreMedallionSvg('sun', sun.id, '#f2b063', 'rgba(242,176,99,0.75)') + '</div>' +
         '<div class="name">' + sun.name + '</div>' +
         '<div class="tag">' + sun.elem + '象 · ' + sun.mode + ' ｜ 守护星：' + sun.ruler + '</div>' +
         '<p>' + sun.summary + '</p>' +
       '</div>' +
       '<div class="w-trio-card moon">' +
-        '<div class="kicker">' + getWesternSvgIcon('moon', 14) + ' 月亮星座 · 内心情感</div>' +
-        '<div class="symbol">' + getZodiacSvg(moon.id, 38, '#6b8ba4') + '</div>' +
+        '<div class="w-trio-kicker-pill"><i class="w-trio-kicker-dot" style="background:#90bce6"></i>月亮星座 · 内心情感</div>' +
+        '<div class="w-trio-medallion">' + renderCoreMedallionSvg('moon', moon.id, '#90bce6', 'rgba(144,188,230,0.75)') + '</div>' +
         '<div class="name">' + moon.name + '</div>' +
         '<div class="tag">' + moon.elem + '象 · 守护潜意识安全感</div>' +
         '<p>掌管你的真实情绪反应、私密安全感与内在精神寄托。</p>' +
       '</div>' +
       '<div class="w-trio-card asc">' +
-        '<div class="kicker">' + getWesternSvgIcon('asc', 14) + ' 上升星座 · 第一名片</div>' +
-        '<div class="symbol">' + getZodiacSvg(asc.id, 38, '#b5838d') + '</div>' +
+        '<div class="w-trio-kicker-pill"><i class="w-trio-kicker-dot" style="background:#d995a8"></i>上升星座 · 第一名片</div>' +
+        '<div class="w-trio-medallion">' + renderCoreMedallionSvg('asc', asc.id, '#d995a8', 'rgba(217,149,168,0.75)') + '</div>' +
         '<div class="name">' + asc.name + '</div>' +
         '<div class="tag">' + asc.elem + '象 · 外在行事风度</div>' +
         '<p>决定你给外界的第一印象、个人气质与面对挑战时的本能应对。</p>' +
@@ -529,13 +664,12 @@ export function renderWesternAstrologySection(ctx) {
     '</div>' +
   '</div>';
 
-  // 四象三态能量流向 + 六维天赋雷达
+  // 四象炼金印章 + 六维潜能雷达
   H += '<div class="glass card-2 western-card" data-card="astro-elements" data-system="western">' +
     '<div class="card-hd">' +
-      '' +
       '<div>' +
-        '' +
-        '<div class="card-st">元素配比 ｜ 潜能六维雷达评估</div>' +
+        '<div class="card-tt">四象能量与潜能雷达</div>' +
+        '<div class="card-st">炼金元素配比 ｜ 六维人格潜能图谱</div>' +
       '</div>' +
     '</div>' +
     '<div class="w-elem-radar-layout">' +
@@ -543,9 +677,14 @@ export function renderWesternAstrologySection(ctx) {
         '<div class="w-elem-title">四象元素能量分布</div>' +
         chart.elemBreakdown.map(e =>
           '<div class="w-elem-bar-row">' +
-            '<div class="lab"><span>' + getElementSvg(e.key, 15, e.color) + ' ' + e.name + '</span><b>' + e.pct + '%</b></div>' +
-            '<div class="track"><div class="fill" style="width:' + e.pct + '%;background:' + e.color + '"></div></div>' +
-            '<div class="meta">包含 ' + e.count + ' 颗星体能量</div>' +
+            '<div class="w-elem-bar-top">' +
+              '<div class="w-elem-seal">' + renderAlchemicalElemSvg(e.key, e.color) + '</div>' +
+              '<div class="w-elem-info">' +
+                '<div class="lab"><span>' + e.name + '</span><b style="color:' + e.color + '">' + e.pct + '%</b></div>' +
+                '<div class="meta">落入 ' + e.count + ' 颗核心星体</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="track"><div class="fill" style="width:' + e.pct + '%;background:linear-gradient(90deg,' + e.color + ',color-mix(in srgb,' + e.color + ' 70%,#ffffff))"></div></div>' +
           '</div>'
         ).join('') +
         '<div class="w-elem-summary" style="margin-top:10px">' +
@@ -560,42 +699,47 @@ export function renderWesternAstrologySection(ctx) {
     '</div>' +
   '</div>';
 
-  // 十大行星落座与宫位详解卡
+  // 十大星曜行星星章网格
   H += '<div class="glass card-2 western-card" data-card="astro-planets" data-system="western">' +
     '<div class="card-hd">' +
-      '' +
       '<div>' +
-        '' +
-        '<div class="card-st">星体落入星座 · 宫位与生活领域投射</div>' +
+        '<div class="card-tt">十大星曜落座宫位</div>' +
+        '<div class="card-st">行星星章 · 黄道落座与十二宫位领域投射</div>' +
       '</div>' +
     '</div>' +
     '<div class="w-planet-cards-grid">' +
       chart.planets.map(p =>
         '<div class="w-planet-tile">' +
-          '<div class="top"><span class="sym">' + getPlanetSvg(p.key, 18) + '</span><span class="pname">' + p.zh + '</span><span class="pdeg">' + p.degree + '</span></div>' +
-          '<div class="mid" style="color:' + p.sign.color + '">' + getZodiacSvg(p.sign.id, 16, p.sign.color) + ' ' + p.sign.name + '</div>' +
-          '<div class="house">第 ' + p.houseNum + ' 宫</div>' +
+          '<div class="w-planet-head">' +
+            '<div class="w-planet-orb">' + renderPlanetOrbSvg(p.key) + '</div>' +
+            '<div class="w-planet-meta">' +
+              '<div class="w-planet-title-row"><span class="pname">' + p.zh + '</span><span class="pdeg">' + p.degree + '</span></div>' +
+              '<div class="w-planet-badges">' +
+                '<span class="w-planet-sign-pill" style="color:' + p.sign.color + '">' + getZodiacSvg(p.sign.id, 13, p.sign.color) + p.sign.name + '</span>' +
+                '<span class="w-planet-house-pill">第 ' + p.houseNum + ' 宫</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
           '<div class="desc">' + p.mean + '</div>' +
         '</div>'
       ).join('') +
     '</div>' +
   '</div>';
 
-  // 深度心理画像与 AI 挂载
+  // 深度性格与生活指南 · 5 卡星象洞察网格
   H += '<div class="glass card-2 western-card" data-card="astro-portrait" data-system="western">' +
     '<div class="card-hd">' +
-      '' +
       '<div>' +
         '<div class="card-tt">深度性格与生活指南</div>' +
         '<div class="card-st">' + sun.name + ' · ' + sun.tag + '</div>' +
       '</div>' +
     '</div>' +
-    '<div class="w-portrait-prose">' +
-      '<p><b>' + getWesternSvgIcon('star', 15) + ' 核心本我特质：</b>' + sun.summary + '</p>' +
-      '<p><b>' + getWesternSvgIcon('strength', 15) + ' 个人闪光优势：</b>' + sun.strength + '</p>' +
-      '<p><b>' + getWesternSvgIcon('warning', 15) + ' 潜在成长盲区：</b>' + sun.blindSpot + '</p>' +
-      '<p><b>' + getWesternSvgIcon('career', 15) + ' 职场最强姿态：</b>' + sun.career + '</p>' +
-      '<p><b>' + getWesternSvgIcon('love', 15) + ' 亲密关系密码：</b>' + sun.love + '</p>' +
+    '<div class="w-insight-grid">' +
+      '<div class="w-insight-item is-wide"><div class="w-insight-badge">' + renderInsightBadgeSvg('star') + '</div><div class="w-insight-copy"><h4>核心本我特质</h4><p>' + sun.summary + '</p></div></div>' +
+      '<div class="w-insight-item"><div class="w-insight-badge">' + renderInsightBadgeSvg('strength') + '</div><div class="w-insight-copy"><h4>个人闪光优势</h4><p>' + sun.strength + '</p></div></div>' +
+      '<div class="w-insight-item"><div class="w-insight-badge">' + renderInsightBadgeSvg('warning') + '</div><div class="w-insight-copy"><h4>潜在成长盲区</h4><p>' + sun.blindSpot + '</p></div></div>' +
+      '<div class="w-insight-item"><div class="w-insight-badge">' + renderInsightBadgeSvg('career') + '</div><div class="w-insight-copy"><h4>职场最强姿态</h4><p>' + sun.career + '</p></div></div>' +
+      '<div class="w-insight-item"><div class="w-insight-badge">' + renderInsightBadgeSvg('love') + '</div><div class="w-insight-copy"><h4>亲密关系密码</h4><p>' + sun.love + '</p></div></div>' +
     '</div>' +
     '<div class="w-ai-mount-point" id="wAstroAIMount"></div>' +
   '</div>';

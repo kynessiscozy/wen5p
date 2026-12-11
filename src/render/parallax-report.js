@@ -203,7 +203,6 @@ export function renderParallaxReportSection(ctx) {
 
         <div class="nbp-content">
           <div class="nbp-copy">
-            <div class="nbp-kicker">✦ NANO-BANANA 2.5D 视差全景报告 · V5.0</div>
             <h2 class="nbp-title nbp-eastern">${esc(b.D.g + b.D.z)}日主 · 命盘全景卷</h2>
             <h2 class="nbp-title nbp-western">太阳${esc(sunSign)} · 星盘全景卷</h2>
             <p class="nbp-lead">

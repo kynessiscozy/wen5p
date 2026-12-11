@@ -1,0 +1,359 @@
+/* ============================================================
+   western-astro-pro.css · 占星术页面天文浮雕徽章与视觉升级
+   ============================================================ */
+
+/* 三核本命坐标大卡 (太阳 / 月亮 / 上升) */
+.western-card[data-card="astro-core"] .w-trio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+@media (max-width: 620px) {
+  .western-card[data-card="astro-core"] .w-trio-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.western-card[data-card="astro-core"] .w-trio-card {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(165deg, var(--c-surface-3), var(--c-surface-2));
+  border: 1px solid var(--c-border);
+  border-top: 1px solid var(--c-border);
+  text-align: center;
+  transition: transform .26s cubic-bezier(.22, .68, .3, 1), border-color .26s ease, box-shadow .26s ease;
+}
+.western-card[data-card="astro-core"] .w-trio-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .9;
+}
+.western-card[data-card="astro-core"] .w-trio-card.sun::before {
+  background: radial-gradient(circle at 50% 0%, rgba(235, 162, 92, .18), transparent 62%);
+}
+.western-card[data-card="astro-core"] .w-trio-card.moon::before {
+  background: radial-gradient(circle at 50% 0%, rgba(132, 178, 224, .18), transparent 62%);
+}
+.western-card[data-card="astro-core"] .w-trio-card.asc::before {
+  background: radial-gradient(circle at 50% 0%, rgba(214, 146, 168, .18), transparent 62%);
+}
+.western-card[data-card="astro-core"] .w-trio-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ac4);
+}
+
+.w-trio-kicker-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--c-text-2);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  margin-bottom: 12px;
+}
+.w-trio-kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.w-trio-medallion {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .24));
+  transition: transform .35s cubic-bezier(.22, .68, .3, 1);
+}
+.w-trio-card:hover .w-trio-medallion {
+  transform: scale(1.05);
+}
+.w-trio-medallion svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.western-card[data-card="astro-core"] .w-trio-card .name {
+  font-size: 1.14em;
+  font-weight: 800;
+  font-family: var(--serif);
+  letter-spacing: .04em;
+  color: var(--c-text-hi);
+  margin-bottom: 4px;
+}
+.western-card[data-card="astro-core"] .w-trio-card .tag {
+  font-size: 11.5px;
+  color: var(--c-text-3);
+  margin: 0 0 10px;
+}
+.western-card[data-card="astro-core"] .w-trio-card p {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--c-text-2);
+  text-align: left;
+  padding-top: 10px;
+  border-top: 1px dashed var(--c-border);
+}
+
+/* 四象炼金印章与六维潜能雷达 */
+.w-elem-bar-row {
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  margin-bottom: 8px;
+}
+.w-elem-bar-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+.w-elem-seal {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.w-elem-seal svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+.w-elem-info {
+  flex: 1;
+  min-width: 0;
+}
+.w-elem-info .lab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+.w-elem-info .lab span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-text-hi);
+}
+.w-elem-info .lab b {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.w-elem-info .meta {
+  font-size: 11px;
+  color: var(--c-text-3);
+  margin-top: 1px;
+}
+.w-elem-bar-row .track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--c-surface-3);
+  overflow: hidden;
+}
+.w-elem-bar-row .fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width .7s cubic-bezier(.22, .68, .3, 1);
+}
+
+.w-elem-summary {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--c-text-2);
+}
+
+/* 十大星曜行星星章网格 */
+.western-card[data-card="astro-planets"] .w-planet-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 460px) {
+  .western-card[data-card="astro-planets"] .w-planet-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.western-card[data-card="astro-planets"] .w-planet-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--c-surface-3), var(--c-surface-2));
+  border: 1px solid var(--c-border);
+  transition: transform .22s ease, border-color .22s ease;
+}
+.western-card[data-card="astro-planets"] .w-planet-tile:hover {
+  transform: translateY(-1px);
+  border-color: var(--ac4);
+}
+
+.w-planet-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.w-planet-orb {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .22));
+}
+.w-planet-orb svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+.w-planet-meta {
+  flex: 1;
+  min-width: 0;
+}
+.w-planet-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.w-planet-title-row .pname {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--c-text-hi);
+  margin: 0;
+}
+.w-planet-title-row .pdeg {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-3);
+}
+.w-planet-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.w-planet-sign-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+}
+.w-planet-house-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ac-text);
+  background: var(--ac1);
+  border: 1px solid var(--ac4);
+}
+.western-card[data-card="astro-planets"] .w-planet-tile .desc {
+  font-size: 12px;
+  line-height: 1.58;
+  color: var(--c-text-2);
+  margin: 0;
+}
+
+/* 深度性格与生活指南 · 5 卡星象洞察网格 */
+.w-insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 560px) {
+  .w-insight-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.w-insight-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 15px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+}
+.w-insight-item.is-wide {
+  grid-column: 1 / -1;
+  background: linear-gradient(145deg, var(--c-surface-3), var(--c-surface-2));
+}
+.w-insight-badge {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.w-insight-badge svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+.w-insight-copy {
+  flex: 1;
+  min-width: 0;
+}
+.w-insight-copy h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-text-hi);
+  letter-spacing: .02em;
+}
+.w-insight-copy p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--c-text-2);
+}
+
+/* 3D 星空浮层芯片微标 */
+.w3d-ov-chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.w3d-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

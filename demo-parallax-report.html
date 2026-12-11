@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>问问大师 · Nano-Banana-Parallax 视差报告独立预览</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/theme-claude.css">
+  <link rel="stylesheet" href="/src/parallax-report.css">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0e1118; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; }
+    .demo-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 60;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 20px;
+      background: rgba(14, 17, 24, 0.78); border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px); color: #fbf8f1;
+    }
+    .demo-bar b { font-family: "Noto Serif SC", serif; font-size: 15px; letter-spacing: 0.06em; }
+    .demo-tabs { display: flex; gap: 6px; }
+    .demo-tabs button {
+      padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06); color: #f5f2ea; font-size: 12px; cursor: pointer;
+    }
+    .demo-tabs button.active { background: #d97757; border-color: #f3c4b2; color: #fff; font-weight: 600; }
+    #p2Scroll { position: fixed; inset: 56px 0 0 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  </style>
+</head>
+<body class="report-active report-tab-active" data-system-mode="eastern">
+  <header class="demo-bar">
+    <b>✦ 问问大师 · Nano-Banana-Parallax 报告预览</b>
+    <div class="demo-tabs">
+      <button type="button" id="btnE" class="active">东方命理</button>
+      <button type="button" id="btnW">西方星相</button>
+    </div>
+  </header>
+  <main id="p2Scroll">
+    <div class="sec active" id="s-report"></div>
+  </main>
+  <script type="module">
+    import {
+      renderParallaxReportSection,
+      mountParallaxReportEngine,
+      scrollToNbpChapter,
+      nudgeNbpGallery,
+      openNbpLightbox,
+      closeNbpLightbox
+    } from '/src/render/parallax-report.js';
+
+    window.scrollToNbpChapter = scrollToNbpChapter;
+    window.nudgeNbpGallery = nudgeNbpGallery;
+    window.openNbpLightbox = openNbpLightbox;
+    window.closeNbpLightbox = closeNbpLightbox;
+    window.openFullReportShare = () => alert('在完整应用中将打开 2x 超清全景长图导出弹窗');
+    window.printFullReport = () => window.print();
+    window.copyReport = () => alert('在完整应用中将复制完整文本报告');
+    window.openAsk = () => alert('在完整应用中将打开问问大师 AI 对话面板');
+
+    const demoCtx = {
+      input: { by: 1990, bm: 6, bd: 15, bh: 9, bmi: 0, lat: 31.23, lon: 121.47 },
+      b: { Y: { g: '庚', z: '午' }, M: { g: '壬', z: '午' }, D: { g: '甲', z: '子' }, H: { g: '己', z: '巳' }, sx: '马' },
+      wx: { c: { 木: 2.1, 火: 2.9, 土: 1.4, 金: 1.2, 水: 2.4 }, ys: '水', xs: '木', dw: '木', st: false, s: '火', w: '金' },
+      pa: { name: '食神生财格' },
+      P: { 思维: '目标导向，擅长搭建系统框架', 情绪: '坦诚直接，重视内在秩序', 人际: '兼具感染力与可靠性', 决策: '权衡大局后迅速推进', 压力: '节奏失控或目标模糊时易内耗' },
+      cDy: { g: '丙', z: '戌', as: 32, ae: 41, ys: 2022, ye: 2031 },
+      cLn: { g: '丙', z: '午' },
+      cLm: { gz: '庚子' },
+      dySS: '食神',
+      lnSS: '食神',
+      scores: { career: 84, wealth: 79, love: 76, health: 86 },
+      zw: { mingGongZhi: 2, ps: [{}, {}, { m: ['紫微', '天府'] }] },
+      qm: { ju: '阳遁三局', summary: '开门临宫，宜稳步推进关键合作与长期项目。' },
+      mh: { ben: { n: '火天大有', wx: '火' }, bian: { n: '火风鼎' }, summary: '大有变鼎，借势整合资源可成长期之局。' },
+      city: '上海', gl: '乾造', by: 1990, bm: 6, bd: 15, age: 36
+    };
+
+    document.getElementById('s-report').innerHTML = renderParallaxReportSection(demoCtx);
+    mountParallaxReportEngine();
+
+    const btnE = document.getElementById('btnE');
+    const btnW = document.getElementById('btnW');
+    btnE.onclick = () => { document.body.setAttribute('data-system-mode', 'eastern'); btnE.classList.add('active'); btnW.classList.remove('active'); };
+    btnW.onclick = () => { document.body.setAttribute('data-system-mode', 'western'); btnW.classList.add('active'); btnE.classList.remove('active'); };
+  </script>
+</body>
+</html>

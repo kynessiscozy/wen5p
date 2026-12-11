@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>问问大师 · 混元3D 形象</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#120f0d;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Serif SC",serif;color:#fff}
+#app{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+
+.overlay{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:10;text-align:center;pointer-events:none}
+.overlay h1{font-size:1.5em;font-weight:800;letter-spacing:3px;
+  background:linear-gradient(90deg,#f4933a,#d97757,#e89670);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(217,119,87,.35))}
+.overlay p{font-size:.74em;color:rgba(232,214,192,.55);letter-spacing:3px;margin-top:6px}
+
+.dock{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:20;
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(26,21,18,.72);padding:9px 16px;border-radius:999px;
+  border:1px solid rgba(217,119,87,.28);box-shadow:0 8px 32px rgba(0,0,0,.45)}
+.dock button{padding:7px 16px;border-radius:999px;border:none;background:transparent;
+  color:rgba(240,225,205,.78);font-size:.8em;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap}
+.dock button.active{background:#d97757;color:#fff;box-shadow:0 2px 12px rgba(217,119,87,.45)}
+.dock button:hover:not(.active){color:#fff;background:rgba(255,255,255,.1)}
+.dock .sep{width:1px;height:18px;background:rgba(217,119,87,.25);margin:0 4px}
+
+.panel{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:20;width:218px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(26,21,18,.68);border:1px solid rgba(217,119,87,.22);
+  border-radius:16px;padding:14px 15px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.panel h3{font-size:.82em;font-weight:700;color:#f4933a;letter-spacing:1px;margin-bottom:9px}
+.panel .row{display:flex;justify-content:space-between;align-items:center;font-size:.72em;
+  color:rgba(235,220,200,.72);padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.panel .row:last-child{border-bottom:none}
+.panel .row b{color:#e89670;font-weight:600;font-variant-numeric:tabular-nums}
+
+.hint{position:fixed;left:18px;bottom:24px;z-index:20;font-size:.68em;color:rgba(235,220,200,.4);
+  line-height:1.7;pointer-events:none}
+.hint kbd{background:rgba(217,119,87,.18);border:1px solid rgba(217,119,87,.3);
+  border-radius:4px;padding:1px 5px;font-family:monospace;color:#e89670}
+
+.loading{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:14px;background:#120f0d;transition:opacity .6s ease}
+.loading.hide{opacity:0;pointer-events:none}
+.spinner{width:38px;height:38px;border:2px solid rgba(217,119,87,.2);border-top-color:#d97757;
+  border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading span{font-size:.76em;color:rgba(232,214,192,.5);letter-spacing:2px}
+.loading .err{color:#e89670;font-size:.72em;max-width:80vw;text-align:center;line-height:1.6}
+
+@media(max-width:768px){
+  .panel{display:none}
+  .overlay h1{font-size:1.15em;letter-spacing:2px}
+  .dock{bottom:14px;padding:7px 10px;gap:5px}
+  .dock button{padding:6px 11px;font-size:.72em}
+  .hint{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<div class="overlay">
+  <h1>问问大师 · 混元 3D 形象</h1>
+  <p>H U N Y U A N &nbsp; 3 D &nbsp; · &nbsp; P B R &nbsp; R E N D E R</p>
+</div>
+
+<div class="panel">
+  <h3>模型信息</h3>
+  <div class="row"><span>来源</span><b>混元 3D</b></div>
+  <div class="row"><span>三角面</span><b id="mTri">—</b></div>
+  <div class="row"><span>顶点</span><b id="mVert">—</b></div>
+  <div class="row"><span>贴图</span><b>PBR ×3</b></div>
+  <div class="row"><span>压缩</span><b>Draco + WebP</b></div>
+  <div class="row"><span>体积</span><b id="mSize">—</b></div>
+  <div class="row"><span>状态</span><b id="mState">加载中</b></div>
+</div>
+
+<div class="hint">
+  <kbd>拖拽</kbd> 旋转 &nbsp;·&nbsp; <kbd>滚轮</kbd> 缩放<br>
+  <kbd>双击</kbd> 复位视角
+</div>
+
+<div class="dock">
+  <button data-view="front">正视</button>
+  <button data-view="side">侧视</button>
+  <button data-view="top">俯视</button>
+  <div class="sep"></div>
+  <button data-bg="dark" class="active">暗底</button>
+  <button data-bg="light">亮底</button>
+  <div class="sep"></div>
+  <button data-spin="on" class="active">自转</button>
+  <button data-wire="off">线框</button>
+</div>
+
+<div class="loading" id="ld">
+  <div class="spinner"></div>
+  <span>正在载入混元 3D 模型</span>
+  <div class="err" id="ldErr"></div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader }    from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader }   from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const MODEL_URL = './master3d_web.glb';
+
+/* ============ 渲染器 ============ */
+const container = document.getElementById('app');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'high-performance' });
+} catch(e){
+  document.getElementById('ldErr').textContent = '当前浏览器/设备不支持 WebGL，无法渲染 3D 模型。';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+container.appendChild(renderer.domElement);
+
+/* ============ 场景与相机 ============ */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x120f0d);
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.01, 100);
+camera.position.set(0, 0.9, 2.6);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.enablePan = false;
+controls.minDistance = 0.6;
+controls.maxDistance = 8;
+
+/* ============ 光照（PBR 需要环境光才有质感） ============ */
+// RoomEnvironment 提供 IBL，让金属/粗糙度贴图正确反射
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+scene.environment = envRT.texture;
+
+// 品牌色三点布光
+const hemi = new THREE.HemisphereLight(0xffe3c4, 0x2a1a12, 0.5);
+scene.add(hemi);
+
+const keyLight = new THREE.DirectionalLight(0xffdcb8, 2.2);
+keyLight.position.set(1.8, 2.6, 2.2);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 0.05;
+keyLight.shadow.camera.far = 12;
+keyLight.shadow.bias = -0.0006;
+keyLight.shadow.radius = 3;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0xd97757, 1.8);  // 品牌赭橙轮廓光
+rimLight.position.set(-2.2, 1.4, -1.8);
+scene.add(rimLight);
+
+const fillLight = new THREE.DirectionalLight(0xf4933a, 0.7); // 暖金补光
+fillLight.position.set(-1.0, 0.6, 2.0);
+scene.add(fillLight);
+
+/* ============ 地面 ============ */
+const groundMat = new THREE.MeshStandardMaterial({
+  color:0x1c1714, roughness:0.85, metalness:0.15, transparent:true, opacity:0.92
+});
+const ground = new THREE.Mesh(new THREE.CircleGeometry(1.6, 72), groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// 品牌色光环
+const ringMat = new THREE.MeshBasicMaterial({
+  color:0xd97757, transparent:true, opacity:0.3, side:THREE.DoubleSide
+});
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.48, 96), ringMat);
+ring.rotation.x = -Math.PI/2;
+ring.position.y = 0.004;
+scene.add(ring);
+
+/* ============ 加载模型 ============ */
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://unpkg.com/three@0.160.0/examples/jsm/libs/draco/gltf/');
+draco.setDecoderConfig({ type:'js' });
+
+const loader = new GLTFLoader();
+loader.setDRACOLoader(draco);
+
+let model = null;
+let autoSpin = true;
+let wireMode = false;
+
+loader.load(
+  MODEL_URL,
+  (gltf) => {
+    model = gltf.scene;
+
+    // —— 统计 ——
+    let tris=0, verts=0;
+    model.traverse(o=>{
+      if(o.isMesh){
+        o.castShadow = true;
+        o.receiveShadow = true;
+        const g=o.geometry;
+        verts += g.attributes.position ? g.attributes.position.count : 0;
+        tris  += g.index ? g.index.count/3 : ((g.attributes.position?g.attributes.position.count:0)/3);
+        if(o.material){
+          o.material.envMapIntensity = 1.1;
+          o.material.needsUpdate = true;
+        }
+      }
+    });
+
+    // —— 归一化：居中 + 缩放到统一高度(1.6)，让相机/地面/光环全部对齐 ——
+    const box = new THREE.Box3().setFromObject(model);
+    const size = new THREE.Vector3(); box.getSize(size);
+    const center = new THREE.Vector3(); box.getCenter(center);
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const scale = 1.6 / maxDim;
+    model.scale.setScalar(scale);
+    // 重新计算：缩放后把底部贴地、水平居中
+    const box2 = new THREE.Box3().setFromObject(model);
+    const c2 = new THREE.Vector3(); box2.getCenter(c2);
+    model.position.x -= c2.x;
+    model.position.z -= c2.z;
+    model.position.y -= box2.min.y;   // 脚底贴 y=0
+
+    scene.add(model);
+
+    // —— 更新面板 ——
+    document.getElementById('mTri').textContent  = Math.round(tris).toLocaleString();
+    document.getElementById('mVert').textContent = verts.toLocaleString();
+    document.getElementById('mState').textContent = '就绪';
+
+    // —— 相机对准模型中心 ——
+    const box3 = new THREE.Box3().setFromObject(model);
+    const c3 = new THREE.Vector3(); box3.getCenter(c3);
+    controls.target.copy(c3);
+    controls.maxPolarAngle = Math.PI * 0.88;
+    controls.update();
+
+    // —— 阴影相机适配 ——
+    const s3 = new THREE.Vector3(); box3.getSize(s3);
+    const r = Math.max(s3.x, s3.y, s3.z);
+    keyLight.shadow.camera.left = -r*1.4;
+    keyLight.shadow.camera.right = r*1.4;
+    keyLight.shadow.camera.top = r*1.4;
+    keyLight.shadow.camera.bottom = -r*1.4;
+    keyLight.shadow.camera.updateProjectionMatrix();
+
+    // 光环贴合模型底部
+    ring.scale.setScalar(s3.x * 0.62);
+
+    setTimeout(()=>document.getElementById('ld').classList.add('hide'), 300);
+  },
+  (p) => {
+    if(p.total){
+      const pct = Math.round(p.loaded/p.total*100);
+      document.querySelector('.loading span').textContent = `载入模型 ${pct}%`;
+    }
+  },
+  (err) => {
+    console.error('模型加载失败:', err);
+    document.querySelector('.loading span').textContent = '模型加载失败';
+    document.getElementById('ldErr').textContent =
+      '无法载入 ' + MODEL_URL + '。请确认该 GLB 与本页面在同一目录下。';
+  }
+);
+
+/* ============ 模型体积（面板显示） ============ */
+fetch(MODEL_URL, {method:'HEAD'})
+  .then(r=>{
+    const len = r.headers.get('content-length');
+    if(len) document.getElementById('mSize').textContent = (len/1048576).toFixed(2) + ' MB';
+  })
+  .catch(()=>{});
+
+/* ============ 交互 ============ */
+// 视角预设
+const VIEWS = {
+  front: [0, 0.9,  2.6],
+  side:  [2.6, 0.9, 0.2],
+  top:   [0, 2.6, 0.9],
+};
+document.querySelectorAll('[data-view]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const v = VIEWS[btn.dataset.view];
+    if(!v) return;
+    camera.position.set(v[0], v[1], v[2]);
+    if(model){
+      const b = new THREE.Box3().setFromObject(model);
+      const c = new THREE.Vector3(); b.getCenter(c);
+      controls.target.copy(c);
+    }
+    controls.update();
+  });
+});
+
+// 背景切换
+document.querySelectorAll('[data-bg]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-bg]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const light = btn.dataset.bg === 'light';
+    scene.background = new THREE.Color(light ? 0xf5efe0 : 0x120f0d);
+    scene.fog = light ? null : null;
+    hemi.intensity = light ? 0.85 : 0.5;
+    keyLight.intensity = light ? 1.6 : 2.2;
+    renderer.toneMappingExposure = light ? 1.15 : 1.0;
+    groundMat.color.setHex(light ? 0xe8e0d0 : 0x1c1714);
+  });
+});
+
+// 自转
+document.querySelectorAll('[data-spin]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    autoSpin = !autoSpin;
+    btn.textContent = autoSpin ? '自转' : '静止';
+    btn.classList.toggle('active', autoSpin);
+  });
+});
+
+// 线框
+document.querySelectorAll('[data-wire]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    wireMode = !wireMode;
+    btn.classList.toggle('active', wireMode);
+    btn.textContent = wireMode ? '实体' : '线框';
+    if(model) model.traverse(o=>{
+      if(o.isMesh) o.material.wireframe = wireMode;
+    });
+  });
+});
+
+// 双击复位
+renderer.domElement.addEventListener('dblclick', ()=>{
+  camera.position.set(0, 0.9, 2.6);
+  if(model){
+    const b = new THREE.Box3().setFromObject(model);
+    const c = new THREE.Vector3(); b.getCenter(c);
+    controls.target.copy(c);
+  }
+  controls.update();
+});
+
+/* ============ 循环 ============ */
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  if(model && autoSpin) model.rotation.y += dt * 0.35;
+  ringMat.opacity = 0.3 + Math.sin(t*1.5)*0.09;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+/* ============ 自适应 ============ */
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

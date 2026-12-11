@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>w3d harness</title>
+<style>
+  :root{ --c-accent:#d97757; --c-text-hi:#f5f4ee; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;background:#0a0e1c;overflow:hidden}
+  .w3d-hero{position:relative;width:100vw;height:100vh;background:#0a0e1c}
+  .w3d-hero canvas{position:absolute;inset:0;width:100%;height:100%}
+</style>
+</head>
+<body data-system-mode="western" class="report-active">
+<div class="sec active" id="s-ming" style="display:none"></div>
+<div class="w3d-hero w3d-hero-night" id="w3d-astro" style="display:none"></div>
+<div class="w3d-hero w3d-hero-night" id="w3d-horo" style="display:none"></div>
+<div class="w3d-hero w3d-hero-night" id="w3d-num" style="display:none"></div>
+<script type="module">
+import { initWestern3D, syncWestern3D } from './src/fx/western3d.js';
+
+const SEC_OF = { astro: 's-ming', horo: 's-yun', num: 's-rel' };
+const scene = new URLSearchParams(location.search).get('scene') || 'astro';
+
+// mock 数据
+window.__w3dData = {
+  astro: {
+    planets: [
+      { key: 'Sun', absDegree: 134.2 }, { key: 'Moon', absDegree: 22.8 },
+      { key: 'Mercury', absDegree: 151.6 }, { key: 'Venus', absDegree: 118.3 },
+      { key: 'Mars', absDegree: 287.4 }, { key: 'Jupiter', absDegree: 64.9 },
+      { key: 'Saturn', absDegree: 342.1 }, { key: 'Uranus', absDegree: 34.5 },
+      { key: 'Neptune', absDegree: 20.2 }, { key: 'Pluto', absDegree: 274.6 },
+    ],
+    aspects: [
+      { p1: { key: 'Sun' }, p2: { key: 'Moon' }, color: '#e8c56a' },
+      { p1: { key: 'Sun' }, p2: { key: 'Mars' }, color: '#c96f4a' },
+      { p1: { key: 'Moon' }, p2: { key: 'Venus' }, color: '#8fb0ff' },
+      { p1: { key: 'Mercury' }, p2: { key: 'Jupiter' }, color: '#e8c56a' },
+      { p1: { key: 'Saturn' }, p2: { key: 'Pluto' }, color: '#9b6fb5' },
+      { p1: { key: 'Venus' }, p2: { key: 'Neptune' }, color: '#5f7fc9' },
+    ],
+  },
+  horo: { sunName: '狮子座' },
+  num: { lifePath: 7 },
+};
+
+document.getElementById('w3d-' + scene).style.display = 'block';
+document.querySelector('.sec.active').id = SEC_OF[scene];
+initWestern3D();
+syncWestern3D();
+window.__harnessReady = true;
+</script>
+</body>
+</html>

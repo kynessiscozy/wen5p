@@ -1,0 +1,523 @@
+/* ============================================================
+   问问大师 · 全屏聊天界面
+   ------------------------------------------------------------
+   本文件最后加载，用 id 级选择器 + !important 覆盖此前分散在
+   styles.css / ig-dock.css / claude-refine.css / liquid-glass.css
+   中的「底部悬浮小窗」样式，把聊天面板改为沉浸式全屏视图。
+
+   设计要点：
+   · 面板铺满视口（dvh，含安全区），无圆角/无描边/无三角指示
+   · 头部固定、消息区占满滚动、输入行吸底（三段 flex 布局）
+   · 桌面端内容居中限宽（--fs-maxw），移动端自适应并避开安全区
+   · 右上角四按钮：新建 / 历史 / 设置 / 关闭
+   · 气泡与配色统一到 Claude 赭橙体系，层次清晰
+   · 打开/关闭用淡入动画，ESC 关闭，背景滚动锁定
+   ============================================================ */
+
+/* 全屏内容区宽度（统一变量，便于调整） */
+:root { --fs-maxw: 880px; }
+
+/* ---------- 1. 全屏面板 ---------- */
+html body #aiSheet.ai-sheet {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--c-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+
+  /* 三段式纵向布局：head(固定) / body(滚动) / input(吸底) */
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  z-index: 400 !important;
+
+  transform: none !important;
+  transform-origin: center center !important;
+  opacity: 1 !important;
+  transition: opacity .28s ease !important;
+}
+
+/* 去掉指向 Dock 的小三角与任何伪元素装饰 */
+html body #aiSheet.ai-sheet::after,
+html body #aiSheet.ai-sheet::before {
+  display: none !important;
+}
+
+/* 打开/关闭动画（面板未打开时隐藏，避免遮挡页面） */
+html body #aiSheet.ai-sheet:not(.open) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html body #aiSheet.ai-sheet.open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* 全屏态隐藏首页悬浮控件（它们的 z-index 高于面板，会穿透到最上层） */
+html.ask-fs-open #homeMenuBtn,
+html.ask-fs-open #homeOrbPaletteBtn,
+html.ask-fs-open .home-menu-btn,
+html.ask-fs-open .home-orb-palette-btn {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 遮罩：全屏态下铺满、压住背景，点击仍可关闭 */
+html body #aiOverlay.ai-overlay,
+html body #aiOverlay.ai-overlay.open {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  z-index: 390 !important;
+  background: var(--c-overlay) !important;
+}
+
+/* ---------- 2. 顶部头部 ---------- */
+html body #aiSheet.ai-sheet .ai-head {
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) max(20px, calc((100% - var(--fs-maxw)) / 2)) 16px !important;
+  border-bottom: 1px solid var(--c-border) !important;
+  background: var(--c-surface) !important;
+}
+
+/* 标题：全屏下更醒目，为右侧四按钮留足空间；副标题已移除 */
+html body #aiSheet.ai-sheet .ai-title {
+  min-height: 40px !important;
+  margin: 0 0 12px !important;
+  padding: 0 190px 0 0 !important;
+  font-size: 1.24em !important;
+  font-weight: 700 !important;
+  letter-spacing: .01em !important;
+  line-height: 1.3 !important;
+}
+html body #aiSheet.ai-sheet .ai-title .ai-subtitle { display: none !important; }
+
+/* 依据切换 + 上下文卡片横向排布，节省纵向空间 */
+html body #aiSheet.ai-sheet .ai-basis-row {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin: 0 0 10px !important;
+}
+html body #aiSheet.ai-sheet .ai-context {
+  margin: 0 !important;
+  padding: 9px 13px !important;
+  font-size: .72em !important;
+  border-radius: var(--c-r) !important;
+  background: var(--c-surface-2) !important;
+  border: 1px solid var(--c-border) !important;
+}
+
+/* 顶部操作组：右上角四按钮（新建 / 历史 / 设置 / 关闭） */
+html body #aiSheet.ai-sheet .ai-actions {
+  position: absolute !important;
+  top: calc(env(safe-area-inset-top, 0px) + 16px) !important;
+  right: max(20px, calc((100% - var(--fs-maxw)) / 2)) !important;
+  z-index: 20 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  border: 1px solid var(--c-border-2) !important;
+  border-radius: 999px !important;
+  background: var(--c-surface-2) !important;
+  box-shadow: none !important;
+}
+html body #aiSheet.ai-sheet .ai-new,
+html body #aiSheet.ai-sheet .ai-history,
+html body #aiSheet.ai-sheet .ai-settings,
+html body #aiSheet.ai-sheet .ai-close {
+  box-sizing: border-box !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  max-width: 34px !important;
+  max-height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--c-text-2) !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  transition: background .18s ease, color .18s ease !important;
+}
+html body #aiSheet.ai-sheet .ai-new svg,
+html body #aiSheet.ai-sheet .ai-history svg,
+html body #aiSheet.ai-sheet .ai-settings svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+html body #aiSheet.ai-sheet .ai-new:hover,
+html body #aiSheet.ai-sheet .ai-history:hover,
+html body #aiSheet.ai-sheet .ai-settings:hover,
+html body #aiSheet.ai-sheet .ai-close:hover {
+  background: var(--c-surface-4) !important;
+  color: var(--c-accent) !important;
+  transform: none !important;
+}
+/* 关闭按钮使用更醒目的强调色描边，与其他三个区分 */
+html body #aiSheet.ai-sheet .ai-close {
+  color: var(--c-accent-text) !important;
+  border: 1px solid color-mix(in srgb, var(--c-accent) 30%, transparent) !important;
+}
+/* 关键：全屏态必须显示全部四按钮（原样式隐藏了关闭按钮） */
+html body #aiSheet.ai-sheet .ai-close,
+html body #aiSheet.ai-sheet .ai-history {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+html body #aiSheet.ai-sheet .ai-settings-panel {
+  top: calc(env(safe-area-inset-top, 0px) + 58px) !important;
+  right: max(20px, calc((100% - var(--fs-maxw)) / 2)) !important;
+  z-index: 30 !important;
+}
+
+/* 连接状态栏融入头部 */
+html body #aiSheet.ai-sheet .ai-conn-bar { margin-top: 8px !important; }
+
+/* ---------- 3. 消息区（占满 + 滚动） ---------- */
+html body #aiSheet.ai-sheet #askResult.ai-body,
+html body #aiSheet.ai-sheet .ai-body {
+  order: 2 !important;
+  flex: 1 1 auto !important;
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 26px max(20px, calc((100% - var(--fs-maxw)) / 2)) 36px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  background: var(--c-surface) !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* 消息列更舒展：头像与气泡间距、气泡内边距 */
+html body #aiSheet.ai-sheet .chat-msg {
+  gap: 12px !important;
+  max-width: 100% !important;
+  margin-bottom: 20px !important;
+}
+html body #aiSheet.ai-sheet .chat-avatar {
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 11px !important;
+  font-size: .8em !important;
+  border: 0 !important;
+  background: linear-gradient(135deg, var(--c-accent), var(--c-accent-hover)) !important;
+  color: var(--c-on-accent) !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--c-accent) 26%, transparent) !important;
+}
+html body #aiSheet.ai-sheet .chat-content {
+  max-width: calc(100% - 48px) !important;
+}
+
+/* —— 气泡配色与细节优化 —— */
+/* AI 回复：柔和浅底 + 细描边，圆角不对称更有对话感 */
+html body #aiSheet.ai-sheet .chat-bubble-ai,
+html body #aiSheet.ai-sheet .chat-bubble-kb {
+  background: var(--c-surface-2) !important;
+  border: 1px solid var(--c-border) !important;
+  border-radius: 5px 16px 16px 16px !important;
+  padding: 14px 18px !important;
+  font-size: .9em !important;
+  line-height: 1.85 !important;
+  color: var(--c-text) !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, .03) !important;
+}
+/* 用户提问：强调色渐变实心气泡，白字，右侧对齐 */
+html body #aiSheet.ai-sheet .chat-bubble-user {
+  background: linear-gradient(135deg, var(--c-accent), var(--c-accent-hover)) !important;
+  border: 0 !important;
+  border-radius: 16px 16px 5px 16px !important;
+  padding: 12px 17px !important;
+  font-size: .9em !important;
+  line-height: 1.8 !important;
+  color: var(--c-on-accent) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--c-accent) 26%, transparent) !important;
+}
+html body #aiSheet.ai-sheet .chat-msg-user .chat-content {
+  max-width: min(76%, 640px) !important;
+}
+html body #aiSheet.ai-sheet .chat-meta {
+  margin-top: 5px !important;
+  color: var(--c-text-4) !important;
+  font-size: .82em !important;
+}
+
+/* 欢迎消息在大屏上更从容 */
+html body #aiSheet.ai-sheet .chat-welcome .chat-bubble {
+  padding: 20px 22px !important;
+  border-radius: 5px 18px 18px 18px !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c-accent) 8%, var(--c-surface-2)), var(--c-surface-2)) !important;
+}
+html body #aiSheet.ai-sheet .chat-welcome-greeting {
+  font-size: 1.12em !important;
+  font-weight: 700 !important;
+  color: var(--c-accent-text) !important;
+}
+html body #aiSheet.ai-sheet .chat-welcome-desc {
+  line-height: 1.9 !important;
+  color: var(--c-text-2) !important;
+}
+
+/* 消息操作按钮（有用/不准/复制/重试）更精致 */
+html body #aiSheet.ai-sheet .chat-actions button {
+  border-radius: 8px !important;
+  border: 1px solid var(--c-border) !important;
+  color: var(--c-text-3) !important;
+}
+html body #aiSheet.ai-sheet .chat-actions button:hover {
+  color: var(--c-accent) !important;
+  border-color: var(--c-accent) !important;
+}
+
+/* 滚动条细化 */
+html body #aiSheet.ai-sheet .ai-body::-webkit-scrollbar { width: 8px !important; }
+html body #aiSheet.ai-sheet .ai-body::-webkit-scrollbar-thumb {
+  background: var(--c-border-3) !important;
+  border-radius: 8px !important;
+}
+html body #aiSheet.ai-sheet .ai-body::-webkit-scrollbar-track { background: transparent !important; }
+
+/* ---------- 4. 输入行（吸底） ---------- */
+html body #aiSheet.ai-sheet .ai-input-row {
+  order: 3 !important;
+  flex: 0 0 auto !important;
+  position: sticky !important;
+  bottom: 0 !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 14px max(20px, calc((100% - var(--fs-maxw)) / 2)) calc(env(safe-area-inset-bottom, 0px) + 16px) !important;
+  border: 0 !important;
+  border-top: 1px solid var(--c-border) !important;
+  border-radius: 0 !important;
+  background: var(--c-surface) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body #aiSheet.ai-sheet .ai-input-wrap {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  border: 1px solid var(--c-border-2) !important;
+  border-radius: var(--c-r-lg) !important;
+  background: var(--c-surface-2) !important;
+  box-shadow: none !important;
+  transition: border-color .2s ease, box-shadow .2s ease !important;
+}
+html body #aiSheet.ai-sheet .ai-input-wrap:focus-within {
+  border-color: var(--c-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 16%, transparent) !important;
+}
+html body #aiSheet.ai-sheet .ai-input,
+html body #aiSheet.ai-sheet .ai-input:focus {
+  min-height: 46px !important;
+  max-height: 160px !important;
+  padding: 12px 15px !important;
+  border: 0 !important;
+  border-radius: var(--c-r-lg) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: .92em !important;
+  line-height: 22px !important;
+  color: var(--c-text) !important;
+}
+html body #aiSheet.ai-sheet .ai-send {
+  flex: 0 0 auto !important;
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  min-height: 46px !important;
+  margin: 0 !important;
+  align-self: flex-end !important;
+  border-radius: var(--c-r-lg) !important;
+  background: var(--c-accent) !important;
+  color: var(--c-on-accent) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--c-accent) 30%, transparent) !important;
+}
+html body #aiSheet.ai-sheet .ai-send:hover {
+  background: var(--c-accent-hover) !important;
+}
+
+/* ---------- 5. 历史对话弹窗 ---------- */
+/* 弹窗需盖过全屏面板(400)，故 z-index 提到 500 */
+html body #aiHistoryModal.modal {
+  z-index: 500 !important;
+}
+html body #aiHistoryModal .modal-bg {
+  background: var(--c-overlay) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+html body #aiHistoryModal .ai-history-sheet {
+  max-width: 560px !important;
+  padding: 26px 26px 22px !important;
+  border-radius: 22px !important;
+  background: var(--c-surface) !important;
+  border: 1px solid var(--c-border) !important;
+}
+.ai-history-hero { margin-bottom: 18px !important; padding-right: 34px !important; }
+.ai-history-title {
+  font-size: 1.22em !important;
+  font-weight: 700 !important;
+  color: var(--c-text) !important;
+}
+.ai-history-sub {
+  margin-top: 4px !important;
+  font-size: .8em !important;
+  color: var(--c-text-3) !important;
+}
+.ai-history-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  max-height: min(58vh, 460px) !important;
+  overflow-y: auto !important;
+}
+.ai-history-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--c-border) !important;
+  border-radius: 14px !important;
+  background: var(--c-surface-2) !important;
+  cursor: pointer !important;
+  transition: border-color .18s ease, background .18s ease !important;
+}
+.ai-history-item:hover {
+  border-color: var(--c-accent) !important;
+  background: color-mix(in srgb, var(--c-accent) 6%, var(--c-surface-2)) !important;
+}
+.ai-history-item-main { flex: 1 1 auto !important; min-width: 0 !important; }
+.ai-history-item-title {
+  font-size: .92em !important;
+  font-weight: 600 !important;
+  color: var(--c-text) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.ai-history-item-meta {
+  margin-top: 3px !important;
+  font-size: .78em !important;
+  color: var(--c-text-3) !important;
+}
+.ai-history-del {
+  flex: 0 0 auto !important;
+  width: 28px !important;
+  height: 28px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--c-text-4) !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+}
+.ai-history-del:hover {
+  background: color-mix(in srgb, var(--c-red) 12%, transparent) !important;
+  color: var(--c-red) !important;
+}
+.ai-history-empty {
+  padding: 36px 20px !important;
+  text-align: center !important;
+  font-size: .88em !important;
+  line-height: 1.8 !important;
+  color: var(--c-text-3) !important;
+}
+
+/* ---------- 6. 移动端适配 ---------- */
+@media (max-width: 560px) {
+  html body #aiSheet.ai-sheet .ai-head {
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 12px !important;
+  }
+  html body #aiSheet.ai-sheet .ai-title {
+    padding-right: 172px !important;
+    font-size: 1.12em !important;
+  }
+  html body #aiSheet.ai-sheet .ai-actions {
+    right: 16px !important;
+    top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+    gap: 2px !important;
+    padding: 3px !important;
+  }
+  html body #aiSheet.ai-sheet .ai-new,
+  html body #aiSheet.ai-sheet .ai-history,
+  html body #aiSheet.ai-sheet .ai-settings,
+  html body #aiSheet.ai-sheet .ai-close {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    max-width: 32px !important;
+    max-height: 32px !important;
+  }
+  html body #aiSheet.ai-sheet .ai-settings-panel {
+    right: 16px !important;
+  }
+  html body #aiSheet.ai-sheet #askResult.ai-body,
+  html body #aiSheet.ai-sheet .ai-body {
+    padding: 18px 16px 24px !important;
+  }
+  html body #aiSheet.ai-sheet .ai-input-row {
+    padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 12px) !important;
+  }
+  html body #aiSheet.ai-sheet .chat-bubble {
+    padding: 11px 14px !important;
+    font-size: .88em !important;
+  }
+  html body #aiSheet.ai-sheet .chat-msg-user .chat-content {
+    max-width: 86% !important;
+  }
+  html body #aiHistoryModal .ai-history-sheet {
+    padding: 22px 18px 18px !important;
+  }
+}
+
+/* ---------- 7. 减弱动态效果偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html body #aiSheet.ai-sheet,
+  html body #aiSheet.ai-sheet .chat-msg {
+    transition: none !important;
+    animation: none !important;
+  }
+}

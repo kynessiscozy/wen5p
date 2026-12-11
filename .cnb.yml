@@ -1,0 +1,92 @@
+# 问问大师 (wenV5) · CNB 自动化构建流水线
+# 语法参考：https://docs.cnb.cool/zh/build/grammar.html
+#
+# 关键语法说明（与 GitHub Actions 不同）：
+#   · 顶层 Key 就是分支名（main / $ 兜底），没有 branches 字段
+#   · 缓存靠 docker.volumes 声明（没有 cache 字段）
+#   · CNB 没有原生 artifacts 字段，dist 由 npm run build 产出在工作区
+#   · PUPPETEER_SKIP_DOWNLOAD 避免 npm 安装时下载 Chromium（约 150MB）
+#     本项目 test:unit 全部为纯 Node 引擎测试，不依赖浏览器，可安全跳过
+#   · NODE_ENV=production 时 npm ci 默认跳过 devDependencies，须加 --include=dev
+#     否则 vite（位于 devDependencies）不会被安装导致构建失败
+
+# ============ main 分支：安装 → 构建 → 引擎单测 → 部署到 EdgeOne Pages ============
+main:
+  push:
+    - name: build-and-deploy
+      # 密钥从「私有密钥仓库」导入（CNB 无仓库级 Secrets 面板，直接写 env 就是明文进配置）。
+      # 注意两点：
+      #   1. 远端文件不存在或无权限时是「静默跳过」，不会让流水线报错 —— 所以下面
+      #      部署阶段用 if: test -n "$EDGEONE_API_TOKEN" 兜底，配好前自动跳过。
+      #   2. 密钥仓库的 envs.yml 里必须写 allow_slugs 白名单（见下方），
+      #      否则本仓库引用会被拒绝，变量照样是空。
+      imports:
+        - https://cnb.cool/co2ymade/secrets/-/blob/main/envs.yml
+      docker:
+        image: node:22
+        volumes:
+          - /root/.npm          # 缓存 npm 元数据
+          - ./node_modules      # 缓存已安装依赖（相对路径需 ./ 开头）
+      env:
+        NODE_ENV: production
+        PUPPETEER_SKIP_DOWNLOAD: "true"
+      stages:
+        - name: 安装依赖
+          script: npm ci --include=dev
+
+        - name: 构建
+          script: npm run build
+
+        - name: 引擎单元测试
+          script: npm run test:unit
+
+        # 未配置 EDGEONE_API_TOKEN 时自动跳过，避免红构建
+        - name: 部署到 EdgeOne Pages
+          if: test -n "$EDGEONE_API_TOKEN"
+          script: |
+            set -o pipefail
+            if npx edgeone makers deploy ./dist -n wenV5 -t "$EDGEONE_API_TOKEN" 2>&1 | tee /tmp/eo-deploy.log; then
+              echo "—— 部署成功，访问地址 ——"
+              grep -o 'EDGEONE_DEPLOY_URL=[^ ]*' /tmp/eo-deploy.log || echo "（未捕获到 URL，请到 EdgeOne 控制台 → Pages → wenV5 查看）"
+            else
+              echo "部署失败，请看上方输出"
+              exit 1
+            fi
+
+  # 合并请求同样跑一遍校验，避免坏代码合入 main
+  pull_request:
+    - name: pr-verify
+      docker:
+        image: node:22
+        volumes:
+          - /root/.npm
+          - ./node_modules
+      env:
+        PUPPETEER_SKIP_DOWNLOAD: "true"
+      stages:
+        - name: 安装依赖
+          script: npm ci --include=dev
+
+        - name: 构建
+          script: npm run build
+
+        - name: 引擎单元测试
+          script: npm run test:unit
+
+# ============ 其他分支：只做构建验证（快速反馈） ============
+$:
+  push:
+    - name: quick-build
+      docker:
+        image: node:22
+        volumes:
+          - /root/.npm
+          - ./node_modules
+      env:
+        PUPPETEER_SKIP_DOWNLOAD: "true"
+      stages:
+        - name: 安装依赖
+          script: npm ci --include=dev
+
+        - name: 构建
+          script: npm run build

@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>问问大师 · 拟人化 3D 形象 DEMO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#120f0d;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Serif SC",serif;color:#fff}
+#app{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+
+.overlay{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:10;text-align:center;pointer-events:none}
+.overlay h1{font-size:1.5em;font-weight:800;letter-spacing:3px;
+  background:linear-gradient(90deg,#f4933a,#d97757,#e89670);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(217,119,87,.35))}
+.overlay p{font-size:.74em;color:rgba(232,214,192,.55);letter-spacing:4px;margin-top:6px}
+
+/* 底部控制台 */
+.dock{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:20;
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(26,21,18,.72);padding:9px 16px;border-radius:999px;
+  border:1px solid rgba(217,119,87,.28);box-shadow:0 8px 32px rgba(0,0,0,.45)}
+.dock button{padding:7px 16px;border-radius:999px;border:none;background:transparent;
+  color:rgba(240,225,205,.78);font-size:.8em;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap}
+.dock button.active{background:#d97757;color:#fff;box-shadow:0 2px 12px rgba(217,119,87,.45)}
+.dock button:hover:not(.active){color:#fff;background:rgba(255,255,255,.1)}
+.dock .sep{width:1px;height:18px;background:rgba(217,119,87,.25);margin:0 4px}
+
+/* 右侧信息面板 */
+.panel{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:20;width:212px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(26,21,18,.68);border:1px solid rgba(217,119,87,.22);
+  border-radius:16px;padding:14px 15px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.panel h3{font-size:.82em;font-weight:700;color:#f4933a;letter-spacing:1px;margin-bottom:9px}
+.panel .row{display:flex;justify-content:space-between;align-items:center;font-size:.72em;
+  color:rgba(235,220,200,.72);padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.panel .row:last-child{border-bottom:none}
+.panel .row b{color:#e89670;font-weight:600}
+.hint{position:fixed;left:18px;bottom:24px;z-index:20;font-size:.68em;color:rgba(235,220,200,.4);
+  line-height:1.7;pointer-events:none}
+.hint kbd{background:rgba(217,119,87,.18);border:1px solid rgba(217,119,87,.3);
+  border-radius:4px;padding:1px 5px;font-family:monospace;color:#e89670}
+
+.loading{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:14px;background:#120f0d;transition:opacity .6s ease}
+.loading.hide{opacity:0;pointer-events:none}
+.spinner{width:38px;height:38px;border:2px solid rgba(217,119,87,.2);border-top-color:#d97757;
+  border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading span{font-size:.76em;color:rgba(232,214,192,.5);letter-spacing:2px}
+
+@media(max-width:768px){
+  .panel{display:none}
+  .overlay h1{font-size:1.15em;letter-spacing:2px}
+  .dock{bottom:14px;padding:7px 10px;gap:5px}
+  .dock button{padding:6px 11px;font-size:.72em}
+  .hint{display:none}
+}
+</style>
+</head>
+<body class="home">
+
+<div id="app"></div>
+
+<div class="overlay">
+  <h1>问问大师 · 拟人化 3D 形象</h1>
+  <p>M A S T E R &nbsp; A V A T A R &nbsp; · &nbsp; T H R E E . J S &nbsp; D E M O</p>
+</div>
+
+<div class="panel">
+  <h3>形象档案</h3>
+  <div class="row"><span>代号</span><b>大师 · 叁</b></div>
+  <div class="row"><span>风格</span><b>国风命理</b></div>
+  <div class="row"><span>主色</span><b>#d97757 赭橙</b></div>
+  <div class="row"><span>辅色</span><b>#f4933a 暖金</b></div>
+  <div class="row"><span>渲染</span><b>PBR + 环境光</b></div>
+  <div class="row"><span>状态</span><b id="stState">待机</b></div>
+</div>
+
+<div class="hint">
+  <kbd>拖拽</kbd> 旋转视角 &nbsp;·&nbsp; <kbd>滚轮</kbd> 缩放<br>
+  <kbd>点击身体</kbd> 触发交互反馈
+</div>
+
+<div class="dock">
+  <button data-act="idle" class="active">待机</button>
+  <button data-act="divine">起卦</button>
+  <button data-act="bow">作揖</button>
+  <div class="sep"></div>
+  <button data-wear="orange" class="active">赭橙袍</button>
+  <button data-wear="ink">玄墨袍</button>
+  <button data-wear="jade">青玉袍</button>
+  <div class="sep"></div>
+  <button data-spin="on" class="active">自转</button>
+</div>
+
+<div class="loading" id="ld"><div class="spinner"></div><span>正在塑形 · 凝聚灵韵</span></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============ 基础配置 ============ */
+const PALETTE = {
+  brand: 0xd97757,   // 赭橙（品牌主色）
+  amber: 0xf4933a,   // 暖橙金
+  light: 0xe89670,   // 浅赭（高光/袍服亮部）
+  deep:  0x8a4a2c,   // 深褐（袍服暗部/阴影）
+  ink:   0x1a1915,   // 玄墨
+  jade:  0x4a8b7a,   // 青玉
+  skin:  0xf0d5bc,   // 肤色
+  hair:  0x2a2320,   // 发色
+  gold:  0xf5c96b,   // 描金
+};
+
+const WEAR = {
+  orange: { robe: PALETTE.brand, trim: PALETTE.amber, name: '赭橙袍' },
+  ink:    { robe: 0x35322c,      trim: PALETTE.gold,  name: '玄墨袍' },
+  jade:   { robe: PALETTE.jade,  trim: 0x9fd8c4,      name: '青玉袍' },
+};
+
+/* ============ 场景 ============ */
+const container = document.getElementById('app');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x120f0d);
+scene.fog = new THREE.FogExp2(0x120f0d, 0.055);
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 1.62, 4.35);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0, 1.42, 0);
+controls.minDistance = 1.9;
+controls.maxDistance = 8.5;
+controls.maxPolarAngle = Math.PI * 0.86;
+controls.enablePan = false;
+
+/* ============ 环境光照 ============ */
+scene.add(new THREE.HemisphereLight(0xffe3c4, 0x2a1a12, 0.55));
+
+const keyLight = new THREE.DirectionalLight(0xffdcb8, 2.1);
+keyLight.position.set(2.6, 5.2, 3.4);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 0.5;
+keyLight.shadow.camera.far = 18;
+keyLight.shadow.camera.left = -3.5;
+keyLight.shadow.camera.right = 3.5;
+keyLight.shadow.camera.top = 4.5;
+keyLight.shadow.camera.bottom = -1.2;
+keyLight.shadow.bias = -0.0008;
+keyLight.shadow.radius = 3;
+scene.add(keyLight);
+
+// 品牌色冷补光（轮廓光）
+const rimLight = new THREE.DirectionalLight(PALETTE.brand, 1.5);
+rimLight.position.set(-3.4, 2.8, -3.2);
+scene.add(rimLight);
+
+// 底部暖色反弹光（灵韵感）
+const bounce = new THREE.PointLight(PALETTE.amber, 1.1, 7, 2);
+bounce.position.set(0, 0.32, 1.15);
+scene.add(bounce);
+
+// 面部柔光
+const faceLight = new THREE.PointLight(0xfff0dc, 0.5, 4.2, 2);
+faceLight.position.set(0, 1.72, 1.5);
+scene.add(faceLight);
+
+/* ============ 地面（承接阴影的圆盘） ============ */
+const groundMat = new THREE.MeshStandardMaterial({
+  color: 0x1c1714, roughness: 0.82, metalness: 0.18,
+  transparent: true, opacity: 0.9,
+});
+const ground = new THREE.Mesh(new THREE.CircleGeometry(2.6, 72), groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.position.y = 0.001;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// 地面上的品牌色光环
+const ringMat = new THREE.MeshBasicMaterial({
+  color: PALETTE.brand, transparent: true, opacity: 0.32, side: THREE.DoubleSide,
+});
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 0.9, 96), ringMat);
+ring.rotation.x = -Math.PI/2;
+ring.position.y = 0.012;
+scene.add(ring);
+
+const ring2 = new THREE.Mesh(new THREE.RingGeometry(1.12, 1.15, 96),
+  new THREE.MeshBasicMaterial({ color: PALETTE.amber, transparent:true, opacity:0.18, side:THREE.DoubleSide }));
+ring2.rotation.x = -Math.PI/2;
+ring2.position.y = 0.012;
+scene.add(ring2);
+
+/* ============ 材质工具 ============ */
+function robeMat(color){
+  return new THREE.MeshStandardMaterial({
+    color, roughness: 0.58, metalness: 0.12,
+    sheen: 1, sheenColor: new THREE.Color(0xffe0c0), sheenRoughness: 0.5,
+  });
+}
+function skinMat(){
+  return new THREE.MeshStandardMaterial({ color: PALETTE.skin, roughness: 0.52, metalness: 0.02 });
+}
+function hairMat(){
+  return new THREE.MeshStandardMaterial({ color: PALETTE.hair, roughness: 0.44, metalness: 0.08 });
+}
+function goldMat(){
+  return new THREE.MeshStandardMaterial({ color: PALETTE.gold, roughness: 0.24, metalness: 0.92 });
+}
+
+/* ============ 构建大师形象 ============ */
+const master = new THREE.Group();
+scene.add(master);
+
+const parts = {};   // 关键部件引用（供动画使用）
+const robeMeshes = [];  // 需要换色的袍服网格
+
+// —— 下摆：宽袍主体（用 Lathe 旋转成型，形成飘逸袍身）——
+function buildRobe(){
+  const pts = [];
+  // 从脚踝到肩，轮廓由宽渐窄，形成传统宽袍
+  const profile = [
+    [0.00, 0.00],[0.62, 0.02],[0.72, 0.14],[0.66, 0.38],
+    [0.56, 0.62],[0.48, 0.86],[0.42, 1.06],[0.36, 1.22],[0.30, 1.34],
+  ];
+  profile.forEach(([r,y])=>pts.push(new THREE.Vector2(r, y)));
+  const geo = new THREE.LatheGeometry(pts, 64);
+  const mat = robeMat(WEAR.orange.robe);
+  const robe = new THREE.Mesh(geo, mat);
+  robe.castShadow = true;
+  robe.receiveShadow = true;
+  master.add(robe);
+  robeMeshes.push(robe);
+  parts.robe = robe;
+
+  // 袍身下摆：外扩一圈，增强"落地"感
+  const hemPts = [];
+  [[0.60,0.00],[0.78,0.035],[0.80,0.10],[0.74,0.16],[0.64,0.20]].forEach(([r,y])=>hemPts.push(new THREE.Vector2(r,y)));
+  const hem = new THREE.Mesh(new THREE.LatheGeometry(hemPts, 64), robeMat(WEAR.orange.robe));
+  hem.castShadow = true;
+  master.add(hem);
+  robeMeshes.push(hem);
+}
+buildRobe();
+
+// —— 腰带 ——
+const sash = new THREE.Mesh(
+  new THREE.TorusGeometry(0.365, 0.045, 18, 56),
+  new THREE.MeshStandardMaterial({ color: PALETTE.amber, roughness: 0.4, metalness: 0.35 })
+);
+sash.rotation.x = Math.PI/2;
+sash.position.y = 0.86;
+sash.castShadow = true;
+master.add(sash);
+robeMeshes.push(sash);
+parts.sash = sash;
+
+// 腰带垂饰（玉佩流苏）
+const jadePendant = new THREE.Mesh(
+  new THREE.SphereGeometry(0.055, 20, 16),
+  new THREE.MeshStandardMaterial({ color: 0x9fd8c4, roughness: 0.15, metalness: 0.3 })
+);
+jadePendant.position.set(0.34, 0.72, 0.14);
+jadePendant.castShadow = true;
+master.add(jadePendant);
+parts.pendant = jadePendant;
+
+const tassel = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.008, 0.022, 0.2, 10),
+  new THREE.MeshStandardMaterial({ color: PALETTE.amber, roughness: 0.6 })
+);
+tassel.position.set(0.34, 0.6, 0.14);
+master.add(tassel);
+parts.tassel = tassel;
+
+// —— 上身：肩胸 ——
+const torso = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.27, 0.26, 8, 28),
+  robeMat(WEAR.orange.robe)
+);
+torso.position.y = 1.42;
+torso.scale.set(1.12, 1, 0.86);
+torso.castShadow = true;
+torso.receiveShadow = true;
+master.add(torso);
+robeMeshes.push(torso);
+parts.torso = torso;
+
+// 交领（右衽）：两片斜切的衣襟，形成 y 字领
+function buildCollar(){
+  const collarGroup = new THREE.Group();
+  collarGroup.position.set(0, 1.56, 0);
+
+  // 左襟
+  const left = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.30, 0.045), robeMat(WEAR.orange.robe));
+  left.position.set(-0.085, 0.06, 0.20);
+  left.rotation.z = 0.30;
+  left.castShadow = true;
+  collarGroup.add(left);
+
+  // 右襟（压在左襟之上，右衽特征）
+  const right = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.32, 0.05), robeMat(WEAR.orange.robe));
+  right.position.set(0.075, 0.03, 0.215);
+  right.rotation.z = -0.26;
+  right.castShadow = true;
+  collarGroup.add(right);
+
+  // 领缘描金
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.028, 0.012), goldMat());
+  trim.position.set(0, 0.20, 0.225);
+  collarGroup.add(trim);
+
+  master.add(collarGroup);
+  robeMeshes.push(left, right);
+  parts.collar = collarGroup;
+}
+buildCollar();
+
+// —— 手臂（左右各两段，可摆动）——
+function buildArm(side){
+  const g = new THREE.Group();
+  const sign = side === 'L' ? -1 : 1;
+
+  // 袖子（上臂 + 宽袖），用 Capsule 拉长
+  const upper = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.105, 0.30, 6, 20),
+    robeMat(WEAR.orange.robe)
+  );
+  upper.position.y = -0.19;
+  upper.castShadow = true;
+  g.add(upper);
+
+  // 前臂 + 手部
+  const fore = new THREE.Group();
+  fore.position.y = -0.38;
+
+  const sleeve = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.135, 0.20, 0.30, 20, 1, true),
+    new THREE.MeshStandardMaterial({
+      color: WEAR.orange.robe, roughness: 0.6, side: THREE.DoubleSide,
+      transparent: true, opacity: 0.97,
+    })
+  );
+  sleeve.position.y = -0.10;
+  sleeve.castShadow = true;
+  fore.add(sleeve);
+
+  // 手
+  const hand = new THREE.Mesh(new THREE.SphereGeometry(0.072, 18, 14), skinMat());
+  hand.position.y = -0.27;
+  hand.scale.set(1, 1.25, 0.8);
+  hand.castShadow = true;
+  fore.add(hand);
+
+  g.add(fore);
+
+  g.position.set(sign * 0.315, 1.52, 0);
+  g.rotation.z = sign * 0.13;
+  master.add(g);
+
+  robeMeshes.push(upper, sleeve);
+  return { group: g, fore, hand };
+}
+const armL = buildArm('L');
+const armR = buildArm('R');
+parts.armL = armL.group; parts.armR = armR.group;
+parts.foreL = armL.fore; parts.foreR = armR.fore;
+
+// —— 脖颈 ——
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.085, 0.11, 16), skinMat());
+neck.position.y = 1.655;
+neck.castShadow = true;
+master.add(neck);
+
+/* ============ 头部 ============ */
+const head = new THREE.Group();
+head.position.y = 1.80;
+master.add(head);
+parts.head = head;
+
+// 头颅（略扁的球）
+const skull = new THREE.Mesh(new THREE.SphereGeometry(0.185, 40, 32), skinMat());
+skull.scale.set(1, 1.12, 0.95);
+skull.castShadow = true;
+skull.receiveShadow = true;
+head.add(skull);
+parts.skull = skull;
+
+// 下颌（收窄，形成瓜子脸）
+const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.145, 28, 22), skinMat());
+jaw.position.set(0, -0.105, 0.012);
+jaw.scale.set(1, 0.92, 0.94);
+jaw.castShadow = true;
+head.add(jaw);
+
+// 鼻梁
+const nose = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.075, 12), skinMat());
+nose.position.set(0, -0.028, 0.176);
+nose.rotation.x = Math.PI * 0.52;
+head.add(nose);
+
+// 眉（两道，国风剑眉）
+const browMat = hairMat();
+[-1, 1].forEach(s=>{
+  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.012, 0.02), browMat);
+  brow.position.set(s * 0.066, 0.043, 0.163);
+  brow.rotation.z = s * -0.30;
+  head.add(brow);
+  if (!parts.brows) parts.brows = [];
+  parts.brows.push(brow);
+});
+
+// 眼睛（眼白 + 瞳孔，闭眼动画时改 scaleY）
+parts.eyes = [];
+[-1, 1].forEach(s=>{
+  const eyeG = new THREE.Group();
+  eyeG.position.set(s * 0.068, 0.008, 0.152);
+
+  const white = new THREE.Mesh(
+    new THREE.SphereGeometry(0.029, 18, 14),
+    new THREE.MeshStandardMaterial({ color: 0xfaf6f0, roughness: 0.22 })
+  );
+  white.scale.set(1.05, 0.72, 0.6);
+  eyeG.add(white);
+
+  const iris = new THREE.Mesh(
+    new THREE.SphereGeometry(0.0165, 16, 12),
+    new THREE.MeshStandardMaterial({ color: 0x2b1d16, roughness: 0.16 })
+  );
+  iris.position.z = 0.016;
+  iris.scale.set(1, 1, 0.72);
+  eyeG.add(iris);
+
+  // 眼神高光（让角色"活"起来）
+  const spark = new THREE.Mesh(
+    new THREE.SphereGeometry(0.0055, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  spark.position.set(s * 0.006, 0.007, 0.028);
+  eyeG.add(spark);
+
+  head.add(eyeG);
+  parts.eyes.push({ group: eyeG, white, iris });
+});
+
+// 唇
+const mouth = new THREE.Mesh(
+  new THREE.SphereGeometry(0.028, 16, 12),
+  new THREE.MeshStandardMaterial({ color: 0xc9736a, roughness: 0.44 })
+);
+mouth.position.set(0, -0.088, 0.163);
+mouth.scale.set(1.35, 0.42, 0.42);
+head.add(mouth);
+parts.mouth = mouth;
+
+// 耳
+[-1, 1].forEach(s=>{
+  const ear = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 12), skinMat());
+  ear.position.set(s * 0.178, -0.012, 0);
+  ear.scale.set(0.42, 1.15, 0.72);
+  ear.castShadow = true;
+  head.add(ear);
+});
+
+// 头发：头顶发髻 + 发块
+const hairCap = new THREE.Mesh(
+  new THREE.SphereGeometry(0.196, 36, 28, 0, Math.PI*2, 0, Math.PI*0.62),
+  hairMat()
+);
+hairCap.position.y = 0.028;
+hairCap.scale.set(1, 1.1, 1.0);
+hairCap.castShadow = true;
+head.add(hairCap);
+
+// 发髻（道士髻）
+const bun = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 18), hairMat());
+bun.position.set(0, 0.20, -0.028);
+bun.scale.set(1, 0.88, 1);
+bun.castShadow = true;
+head.add(bun);
+parts.bun = bun;
+
+// 发簪（横穿发髻，描金）
+const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.20, 10), goldMat());
+pin.position.set(0, 0.205, -0.028);
+pin.rotation.z = Math.PI/2;
+pin.rotation.y = 0.22;
+head.add(pin);
+parts.pin = pin;
+
+// 长须（三缕，国风智者标志）
+parts.beards = [];
+function buildBeard(x, len, w){
+  const g = new THREE.Group();
+  const seg = 4;
+  let parent = g;
+  for (let i=0;i<seg;i++){
+    const s = new THREE.Mesh(
+      new THREE.CapsuleGeometry(w*(1 - i*0.16), len/seg*0.9, 4, 10),
+      new THREE.MeshStandardMaterial({ color: 0xdfd6cc, roughness: 0.62 })
+    );
+    s.position.y = -len/seg/2 - 0.008;
+    s.castShadow = true;
+    parent.add(s);
+    const next = new THREE.Group();
+    next.position.y = -len/seg - 0.004;
+    parent.add(next);
+    parent = next;
+    if(!s.userData.chain) s.userData.chain = [];
+  }
+  g.position.set(x, -0.125, 0.145);
+  head.add(g);
+  return g;
+}
+parts.beards.push(buildBeard(-0.048, 0.20, 0.022));
+parts.beards.push(buildBeard(0.048, 0.20, 0.022));
+parts.beards.push(buildBeard(0, 0.30, 0.030));
+
+// 头冠/额饰（品牌色宝石）
+const gem = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.032, 0),
+  new THREE.MeshStandardMaterial({
+    color: PALETTE.brand, roughness: 0.08, metalness: 0.5,
+    emissive: PALETTE.brand, emissiveIntensity: 0.55,
+  })
+);
+gem.position.set(0, 0.098, 0.168);
+head.add(gem);
+parts.gem = gem;
+
+/* ============ 手持法器：卦盘（右手悬浮） ============ */
+const trigram = new THREE.Group();
+const disc = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.155, 0.155, 0.022, 48),
+  new THREE.MeshStandardMaterial({ color: 0x2a2320, roughness: 0.38, metalness: 0.42 })
+);
+trigram.add(disc);
+const discRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.155, 0.011, 12, 56),
+  goldMat()
+);
+discRing.rotation.x = Math.PI/2;
+trigram.add(discRing);
+
+// 八卦爻线（8 组，每组 3 爻）
+for(let i=0;i<8;i++){
+  const a = (i/8) * Math.PI*2;
+  const grp = new THREE.Group();
+  grp.position.set(Math.cos(a)*0.10, 0.014, Math.sin(a)*0.10);
+  grp.rotation.y = -a + Math.PI/2;
+  for(let k=0;k<3;k++){
+    const broken = (i >> k) & 1;   // 0=阳爻(整),1=阴爻(断)
+    const len = 0.052;
+    if(broken){
+      [-1,1].forEach(s=>{
+        const y = new THREE.Mesh(new THREE.BoxGeometry(len*0.42, 0.006, 0.009),
+          new THREE.MeshStandardMaterial({ color: PALETTE.amber, emissive: PALETTE.amber, emissiveIntensity: 0.35 }));
+        y.position.set(s*len*0.28, 0, (k-1)*0.014);
+        grp.add(y);
+      });
+    } else {
+      const y = new THREE.Mesh(new THREE.BoxGeometry(len, 0.006, 0.009),
+        new THREE.MeshStandardMaterial({ color: PALETTE.amber, emissive: PALETTE.amber, emissiveIntensity: 0.35 }));
+      y.position.z = (k-1)*0.014;
+      grp.add(y);
+    }
+  }
+  trigram.add(grp);
+}
+// 中心太极
+const taiji = new THREE.Mesh(
+  new THREE.CircleGeometry(0.038, 32),
+  new THREE.MeshStandardMaterial({ color: 0xf5efe0, side: THREE.DoubleSide, roughness: 0.5 })
+);
+taiji.rotation.x = -Math.PI/2;
+taiji.position.y = 0.0135;
+trigram.add(taiji);
+const taijiDot = new THREE.Mesh(
+  new THREE.CircleGeometry(0.013, 20),
+  new THREE.MeshStandardMaterial({ color: 0x1a1915, side: THREE.DoubleSide })
+);
+taijiDot.rotation.x = -Math.PI/2;
+taijiDot.position.set(0, 0.0138, 0.018);
+trigram.add(taijiDot);
+
+trigram.position.set(0.56, 1.28, 0.30);
+trigram.rotation.x = -0.42;
+trigram.rotation.z = 0.16;
+trigram.castShadow = true;
+master.add(trigram);
+parts.trigram = trigram;
+
+/* ============ 灵韵粒子（环绕大师的能量点） ============ */
+const PCOUNT = 420;
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(PCOUNT*3);
+const pSeed = new Float32Array(PCOUNT);
+for(let i=0;i<PCOUNT;i++){
+  const a = Math.random()*Math.PI*2;
+  const r = 0.55 + Math.random()*0.95;
+  const y = Math.random()*2.35;
+  pPos[i*3]   = Math.cos(a)*r;
+  pPos[i*3+1] = y;
+  pPos[i*3+2] = Math.sin(a)*r;
+  pSeed[i] = Math.random()*Math.PI*2;
+}
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+const pMat = new THREE.PointsMaterial({
+  color: PALETTE.amber, size: 0.026, transparent: true, opacity: 0.62,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+});
+const particles = new THREE.Points(pGeo, pMat);
+scene.add(particles);
+
+/* ============ 动作状态机 ============ */
+let action = 'idle';
+let actT = 0;         // 当前动作已播放时长
+let blinkT = 0;       // 眨眼计时
+let autoSpin = true;
+const stEl = document.getElementById('stState');
+
+function setAction(name){
+  action = name; actT = 0;
+  stEl.textContent = { idle:'待机', divine:'起卦', bow:'作揖' }[name] || name;
+}
+
+/* ============ 动画循环 ============ */
+const clock = new THREE.Clock();
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t  = clock.elapsedTime;
+  actT += dt;
+
+  /* —— 呼吸：胸腔微起伏 + 整体轻浮 —— */
+  const breath = Math.sin(t * 1.15);
+  if (parts.torso) parts.torso.scale.y = 1 + breath * 0.016;
+  master.position.y = breath * 0.012;
+  if (parts.head) parts.head.position.y = 1.80 + breath * 0.010;
+
+  /* —— 头部：待机时缓慢环视；起卦时微垂注视卦盘 —— */
+  if (parts.head) {
+    if (action === 'divine') {
+      parts.head.rotation.y = THREE.MathUtils.lerp(parts.head.rotation.y, -0.26, 0.06);
+      parts.head.rotation.x = THREE.MathUtils.lerp(parts.head.rotation.x, 0.20, 0.06);
+    } else if (action === 'bow') {
+      parts.head.rotation.x = THREE.MathUtils.lerp(parts.head.rotation.x, 0.55, 0.09);
+      parts.head.rotation.y = THREE.MathUtils.lerp(parts.head.rotation.y, 0, 0.06);
+    } else {
+      parts.head.rotation.y = THREE.MathUtils.lerp(parts.head.rotation.y, Math.sin(t*0.34)*0.30, 0.04);
+      parts.head.rotation.x = THREE.MathUtils.lerp(parts.head.rotation.x, Math.sin(t*0.52)*0.05, 0.04);
+    }
+  }
+
+  /* —— 眨眼（待机时才眨） —— */
+  blinkT += dt;
+  let lidClose = 0;
+  if (action === 'idle') {
+    const cyc = blinkT % 4.2;
+    if (cyc < 0.14) lidClose = Math.sin((cyc/0.14)*Math.PI);
+  } else if (action === 'divine') {
+    lidClose = 0.42;   // 起卦时半阖眼，入定感
+  }
+  parts.eyes.forEach(e => {
+    e.white.scale.y = 0.72 * (1 - lidClose*0.92);
+    e.iris.scale.y  = 1 * (1 - lidClose*0.92);
+    e.group.position.y = 0.008 - lidClose*0.006;
+  });
+
+  /* —— 眉毛（起卦时微蹙） —— */
+  if (parts.brows) {
+    const target = action === 'divine' ? -0.20 : -0.30;
+    parts.brows.forEach((b, i) => {
+      const s = i === 0 ? -1 : 1;
+      b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, s * target, 0.05);
+      b.position.y = THREE.MathUtils.lerp(b.position.y, action==='divine'?0.032:0.043, 0.05);
+    });
+  }
+
+  /* —— 长须：随时间轻摆 —— */
+  parts.beards.forEach((b, i) => {
+    b.rotation.x = Math.sin(t*0.85 + i*1.3) * 0.09 + (action==='bow'?0.30:0);
+    b.rotation.z = Math.sin(t*0.62 + i*0.8) * 0.05;
+  });
+
+  /* —— 手臂动作 —— */
+  if (action === 'divine') {
+    // 起卦：右手抬起托卦盘，左手结印于胸前
+    const s = Math.min(actT/0.9, 1);
+    const ease = 1 - Math.pow(1-s, 3);
+
+    parts.armR.rotation.x = THREE.MathUtils.lerp(parts.armR.rotation.x, -0.55, 0.07) * ease;
+    parts.armR.rotation.z = THREE.MathUtils.lerp(parts.armR.rotation.z, 0.30, 0.07);
+    parts.foreR.rotation.x = THREE.MathUtils.lerp(parts.foreR.rotation.x, -0.85, 0.07);
+
+    parts.armL.rotation.x = THREE.MathUtils.lerp(parts.armL.rotation.x, -0.30, 0.07) * ease;
+    parts.armL.rotation.z = THREE.MathUtils.lerp(parts.armL.rotation.z, -0.16, 0.07);
+    parts.foreL.rotation.x = THREE.MathUtils.lerp(parts.foreL.rotation.x, -1.15, 0.07);
+
+    // 卦盘：浮起、旋转、发光
+    parts.trigram.position.y = 1.28 + Math.sin(t*1.6)*0.022 + ease*0.13;
+    parts.trigram.rotation.y += dt * 0.85;
+    parts.gem.material.emissiveIntensity = 0.55 + Math.sin(t*4.2)*0.35 + ease*0.5;
+    pMat.opacity = 0.62 + Math.sin(t*2.1)*0.12 + ease*0.2;
+
+  } else if (action === 'bow') {
+    // 作揖：双手抱拳于胸前，上身前倾
+    const s = Math.min(actT/0.7, 1);
+    const ease = Math.sin(Math.min(actT, 1.6)/1.6 * Math.PI);  // 去而复返
+
+    master.rotation.x = ease * 0.22;
+    parts.armL.rotation.x = THREE.MathUtils.lerp(parts.armL.rotation.x, -0.95*ease, 0.09);
+    parts.armR.rotation.x = THREE.MathUtils.lerp(parts.armR.rotation.x, -0.95*ease, 0.09);
+    parts.armL.rotation.z = THREE.MathUtils.lerp(parts.armL.rotation.z, -0.13 + 0.55*ease, 0.09);
+    parts.armR.rotation.z = THREE.MathUtils.lerp(parts.armR.rotation.z, 0.13 - 0.55*ease, 0.09);
+    parts.foreL.rotation.x = THREE.MathUtils.lerp(parts.foreL.rotation.x, -1.35*ease, 0.09);
+    parts.foreR.rotation.x = THREE.MathUtils.lerp(parts.foreR.rotation.x, -1.35*ease, 0.09);
+
+    parts.trigram.position.y = THREE.MathUtils.lerp(parts.trigram.position.y, 1.28 - ease*0.16, 0.06);
+    parts.trigram.rotation.y += dt * 0.2;
+
+  } else {
+    // 待机：手臂自然垂落，随呼吸轻摆
+    master.rotation.x = THREE.MathUtils.lerp(master.rotation.x, 0, 0.07);
+    const swing = Math.sin(t*0.75)*0.045;
+    parts.armL.rotation.x = THREE.MathUtils.lerp(parts.armL.rotation.x, swing, 0.05);
+    parts.armR.rotation.x = THREE.MathUtils.lerp(parts.armR.rotation.x, -swing, 0.05);
+    parts.armL.rotation.z = THREE.MathUtils.lerp(parts.armL.rotation.z, -0.13, 0.05);
+    parts.armR.rotation.z = THREE.MathUtils.lerp(parts.armR.rotation.z, 0.13, 0.05);
+    parts.foreL.rotation.x = THREE.MathUtils.lerp(parts.foreL.rotation.x, -0.22 + Math.sin(t*0.9)*0.05, 0.05);
+    parts.foreR.rotation.x = THREE.MathUtils.lerp(parts.foreR.rotation.x, -0.22 + Math.sin(t*0.9+1)*0.05, 0.05);
+
+    parts.trigram.position.y = THREE.MathUtils.lerp(
+      parts.trigram.position.y, 1.28 + Math.sin(t*0.9)*0.018, 0.05);
+    parts.trigram.rotation.y += dt * 0.28;
+    parts.gem.material.emissiveIntensity = 0.55 + Math.sin(t*2.4)*0.25;
+    pMat.opacity = 0.62 + Math.sin(t*1.4)*0.12;
+  }
+
+  /* —— 配饰微动 —— */
+  if (parts.pendant) parts.pendant.rotation.y = Math.sin(t*1.1)*0.3;
+  if (parts.tassel)  parts.tassel.rotation.z  = Math.sin(t*1.3)*0.16;
+
+  /* —— 灵韵粒子：缓慢上升 + 环绕 —— */
+  const pos = particles.geometry.attributes.position;
+  for(let i=0;i<PCOUNT;i++){
+    let y = pos.getY(i) + dt * (0.09 + (i%7)*0.012);
+    if (y > 2.5) y = -0.05;
+    const a = pSeed[i] + t*0.13;
+    const r = 0.55 + ((i%11)/11)*0.9;
+    pos.setXYZ(i, Math.cos(a)*r, y, Math.sin(a)*r);
+  }
+  pos.needsUpdate = true;
+
+  /* —— 地面光环脉动 —— */
+  ringMat.opacity = 0.32 + Math.sin(t*1.5)*0.10;
+  ring2.material.opacity = 0.18 + Math.sin(t*1.5+1.1)*0.07;
+
+  /* —— 自转 —— */
+  if (autoSpin && action === 'idle') master.rotation.y += dt * 0.10;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+/* ============ 交互绑定 ============ */
+// 动作按钮
+document.querySelectorAll('[data-act]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-act]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    setAction(btn.dataset.act);
+  });
+});
+
+// 换袍（换色）
+document.querySelectorAll('[data-wear]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-wear]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const w = WEAR[btn.dataset.wear];
+    if(!w) return;
+    robeMeshes.forEach(m=>{
+      if(m === sash){ m.material.color.setHex(w.trim); return; }
+      m.material.color.setHex(w.robe);
+    });
+  });
+});
+
+// 自转开关
+document.querySelectorAll('[data-spin]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    autoSpin = !autoSpin;
+    btn.textContent = autoSpin ? '自转' : '静止';
+    btn.classList.toggle('active', autoSpin);
+  });
+});
+
+// 点击身体：触发一次作揖（短暂回馈）
+const ray = new THREE.Raycaster();
+const ptr = new THREE.Vector2();
+let downXY = null;
+renderer.domElement.addEventListener('pointerdown', e=>{ downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e=>{
+  if(!downXY) return;
+  const moved = Math.hypot(e.clientX-downXY[0], e.clientY-downXY[1]);
+  downXY = null;
+  if(moved > 6) return;   // 拖拽旋转视角，不算点击
+
+  ptr.x = (e.clientX/innerWidth)*2 - 1;
+  ptr.y = -(e.clientY/innerHeight)*2 + 1;
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(master.children, true);
+  if(hit.length){
+    setAction('bow');
+    setTimeout(()=>{ if(action==='bow'){ setAction('idle');
+      document.querySelectorAll('[data-act]').forEach(b=>b.classList.toggle('active', b.dataset.act==='idle'));
+    }}, 1750);
+  }
+});
+
+/* ============ 自适应 ============ */
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  // 竖屏时后撤镜头，保证人物完整
+  const portrait = innerHeight > innerWidth;
+  camera.position.set(0, portrait?1.70:1.62, portrait?5.6:4.35);
+});
+
+/* ============ 启动 ============ */
+animate();
+setTimeout(()=>document.getElementById('ld').classList.add('hide'), 700);
+</script>
+</body>
+</html>

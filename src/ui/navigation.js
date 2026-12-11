@@ -212,6 +212,7 @@ export function showPage2() {
 export function goBack() {
   document.body.classList.remove('report-active', 'report-tab-active', 'nbp-ritual-locked', 'nbp-ritual-opened');
   window.__nbpRitualUnlocked = false;
+  document.querySelectorAll('#nbpRitual').forEach(el => el.remove());
   applyTheme('土');
   ['page2'].forEach(id => {
     document.getElementById(id).classList.remove('active');

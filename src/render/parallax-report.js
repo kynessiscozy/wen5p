@@ -898,7 +898,24 @@ export function mountParallaxReportEngine() {
   _rafId = requestAnimationFrame(tick);
 }
 
+export function syncNbpRitualPortal() {
+  if (typeof document === 'undefined') return;
+  const rituals = document.querySelectorAll('#nbpRitual');
+  if (!rituals.length) return;
+  // 保留最新渲染的一个，移除旧的
+  const latest = rituals[rituals.length - 1];
+  rituals.forEach(el => { if (el !== latest) el.remove(); });
+  if (window.__nbpRitualUnlocked) {
+    latest.style.display = 'none';
+    return;
+  }
+  if (latest.parentElement !== document.body) {
+    document.body.appendChild(latest);
+  }
+}
+
 export function refreshParallaxReport() {
+  syncNbpRitualPortal();
   const scroller = document.getElementById('p2Scroll');
   if (scroller) {
     _state.targetScroll = scroller.scrollTop;
@@ -950,13 +967,12 @@ export function closeNbpLightbox() {
 
 export function unlockNbpRitual() {
   if (typeof window !== 'undefined') window.__nbpRitualUnlocked = true;
-  const ritual = document.getElementById('nbpRitual');
-  if (ritual) {
+  document.querySelectorAll('#nbpRitual').forEach(ritual => {
     ritual.classList.add('is-opening');
     setTimeout(() => {
-      ritual.style.display = 'none';
+      ritual.remove();
     }, 760);
-  }
+  });
   document.body.classList.remove('nbp-ritual-locked');
   document.body.classList.add('nbp-ritual-opened');
   requestAnimationFrame(() => {

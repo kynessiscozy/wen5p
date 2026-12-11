@@ -1,23 +1,18 @@
 /* ============================================================
    onboarding.js · 全局性新手指引与全景通识系统 (Global Novice Guide)
    ------------------------------------------------------------
-   彻底移除旧版首次进入的简陋遮罩，升级为永久可用、全景沉浸式的
-   东方命理与西方星相全域新手指引中心：
-     1. 全局体系导览 (System Tour): 东方四柱/五行、西方星盘/灵数、AI问问大师、12大决策工具
-     2. 东方命理怎么看？（四步极速读盘法与实战步骤）
-     3. 西方星相怎么看？（三核本我、十大星曜、宫位、几何相位与生命灵数）
-     4. 核心术语通识词典 (Interactive Glossary)
-     5. 新手常见疑问 FAQ 与认知避坑指南
-     6. 100% 纯 SVG 矢量微标，无 Emoji 字符，Claude 纸质与暗夜双主题自适应
+   永久可用、全景沉浸式的「问问大师 V5.0」新手指引中心：
+     1. 全局导览：五栏底部导航（报告/命理/问问大师/星相/工具）与日历模式
+     2. 东方命理怎么看：四步极速读懂四柱八字、五行喜用、大运流年与十神
+     3. 西方星相怎么看：三核本我、星盘徽章、十大星曜相位、生命灵数与 3D 剧场
+     4. 核心术语词典：东西方核心概念通俗速查
+     5. 常见疑问 FAQ：时辰校准、理性认知、隐私与日历/AI 使用说明
    ============================================================ */
 
-import { getWesternSvgIcon, getZodiacSvg, getElementSvg } from './render/western-view.js';
+import { getWesternSvgIcon } from './render/western-view.js';
 
 let activeGuideTab = 'tour'; // 'tour' | 'eastern' | 'western' | 'glossary' | 'faq'
 
-/* ============================================================
-   全局新手指引弹窗控制器
-   ============================================================ */
 export function openNoviceGuide(initialTab = 'tour') {
   activeGuideTab = initialTab || 'tour';
   let modal = document.getElementById('noviceGuideModal');
@@ -29,22 +24,20 @@ export function openNoviceGuide(initialTab = 'tour') {
     modal.innerHTML = `
       <div class="ng-backdrop" onclick="closeNoviceGuide()"></div>
       <div class="ng-sheet" role="dialog" aria-modal="true" aria-label="新手指引与使用指南">
-        <!-- 弹窗顶栏 -->
         <div class="ng-header">
           <div class="ng-header-title-wrap">
             <h2 class="ng-header-title">✦ 问问大师 · 新手指引</h2>
-            <p class="ng-header-sub">V5.0 BETA · 双体系命理 ｜ 3D 星象剧场 ｜ AI 智能解盘</p>
+            <p class="ng-header-sub">V5.0 · 全景报告 ｜ 东方命理 ｜ 西方星相 ｜ 日历与 AI 助手</p>
           </div>
           <button class="ng-close-btn" onclick="closeNoviceGuide()" type="button" aria-label="关闭指引">×</button>
         </div>
 
-        <!-- 导航 Tabs (纯 SVG 矢量图标) -->
         <div class="ng-tabs-bar" role="tablist">
           <button class="ng-tab-btn active" data-tab="tour" onclick="switchNoviceGuideTab('tour')" role="tab">
             ${getWesternSvgIcon('sparkle', 15)} 全局导览
           </button>
           <button class="ng-tab-btn" data-tab="eastern" onclick="switchNoviceGuideTab('eastern')" role="tab">
-            ${getWesternSvgIcon('astrolabe', 15)} 东方八字怎么看
+            ${getWesternSvgIcon('astrolabe', 15)} 东方命理怎么看
           </button>
           <button class="ng-tab-btn" data-tab="western" onclick="switchNoviceGuideTab('western')" role="tab">
             ${getWesternSvgIcon('sun', 15)} 西方星相怎么看
@@ -57,13 +50,11 @@ export function openNoviceGuide(initialTab = 'tour') {
           </button>
         </div>
 
-        <!-- 标签页内容容器 -->
         <div class="ng-body" id="ngBodyContent"></div>
 
-        <!-- 底部快捷引导操作条 -->
         <div class="ng-footer">
           <button class="ng-act-btn primary" type="button" onclick="closeNoviceGuide(); window.TJOpenForm && window.TJOpenForm();">
-            ${getWesternSvgIcon('star', 15)} 立即填写出生信息排盘
+            ${getWesternSvgIcon('star', 15)} 立即填写出生信息
           </button>
           <button class="ng-act-btn ghost" type="button" onclick="closeNoviceGuide();">
             我已知晓
@@ -96,9 +87,6 @@ export function switchNoviceGuideTab(tabKey) {
   renderNoviceGuideTabContent(tabKey);
 }
 
-/* ============================================================
-   标签页内容渲染器 (Tab Views)
-   ============================================================ */
 function renderNoviceGuideTabContent(tabKey) {
   const container = document.getElementById('ngBodyContent');
   if (!container) return;
@@ -106,125 +94,125 @@ function renderNoviceGuideTabContent(tabKey) {
   let H = '';
 
   switch (tabKey) {
-    case 'tour': // Tab 1: 全局导览
+    case 'tour':
       H = `
         <div class="ng-section-hero">
-          <div class="ng-kicker">${getWesternSvgIcon('sparkle', 14)} 欢迎探索问问大师</div>
-          <h3 class="ng-title">融汇东西方古老智慧与现代 AI 的人生决策系统</h3>
-          <p class="ng-desc">问问大师并非宿命论断言工具，而是帮助你观照天生倾向、明晰能量强弱、把复杂选择拆解为现实行动的个人成长罗盘。</p>
+          <div class="ng-kicker">${getWesternSvgIcon('sparkle', 14)} 欢迎探索问问大师 V5.0</div>
+          <h3 class="ng-title">五栏全景架构，融汇东西方智慧与现代 AI</h3>
+          <p class="ng-desc">问问大师不是宿命断言工具，而是帮助你觉察性格倾向、把握阶段节奏、把复杂念头拆解为具体行动的个人反思罗盘。</p>
         </div>
 
         <div class="ng-cards-grid">
           <div class="ng-card">
             <div class="ng-card-hd">
-              <span class="ng-card-icon">${getWesternSvgIcon('astrolabe', 20)}</span>
-              <b>1. 东方命理体系</b>
+              <span class="ng-card-icon">${getWesternSvgIcon('book', 20)}</span>
+              <b>1. 报告 · 沉浸式全景长卷</b>
             </div>
-            <p>基于出生的年月日时四柱干支，推演五行旺衰（木火土金水）、十神心智格局、入命神煞吉凶，并无缝融合紫微斗数、奇门遁甲与梅花易数精要。</p>
+            <p>底部第一栏「报告」以四重 2.5D 视差长卷呈现你的命盘与星盘全貌，串联核心格局、气场能量、横向意象画卷与年度锦囊，并支持一键导出高清长图。</p>
+          </div>
+
+          <div class="ng-card">
+            <div class="ng-card-hd">
+              <span class="ng-card-icon">${getWesternSvgIcon('astrolabe', 20)}</span>
+              <b>2. 命理 · 东方四柱与三式</b>
+            </div>
+            <p>点击底部「命理」，通过顶栏胶囊在「命盘 / 运势 / 关系」间自由切换：完整呈现四柱八字、五行喜用、十神格局、紫微/奇门/梅花参判、大运流年与双人合盘。</p>
+          </div>
+
+          <div class="ng-card">
+            <div class="ng-card-hd">
+              <span class="ng-card-icon">${getWesternSvgIcon('sparkle', 20)}</span>
+              <b>3. 问问大师 · 中央 AI 光球</b>
+            </div>
+            <p>点击底部中央悬浮光球即可呼出 AI 助手，支持按「东方命理」或「西方星相」依据展开多轮追问，围绕事业、关系、择机与情绪困惑给出结构化建议。</p>
           </div>
 
           <div class="ng-card">
             <div class="ng-card-hd">
               <span class="ng-card-icon">${getWesternSvgIcon('sun', 20)}</span>
-              <b>2. 西方星相与灵数</b>
+              <b>4. 星相 · 占星、星座与灵数</b>
             </div>
-            <p>以 Three.js 3D 星象剧场呈现：可拖拽旋转的金色罗盘、黄道天球与灵数粒子云，解析太阳/月亮/上升三核本我、十大星曜十二宫位、几何相位织网与毕达哥拉斯生命灵数，配图采用真实星座星表。</p>
-          </div>
-
-          <div class="ng-card">
-            <div class="ng-card-hd">
-              <span class="ng-card-icon">${getWesternSvgIcon('sparkle', 20)}</span>
-              <b>3. 问问大师 AI 对话</b>
-            </div>
-            <p>搭载深度大模型，支持随时切换「东方命理依据」或「西方星相依据」，围绕事业、感情、财富、学业、人际困惑进行个性化多轮深度追问。</p>
+            <p>点击底部「星相」，通过顶栏胶囊切换「占星术 / 星座全览 / 生命灵术」：畅游 Three.js 3D 星象剧场，查看高定星盘徽章、十大星曜相位与毕达哥拉斯灵数九宫。</p>
           </div>
 
           <div class="ng-card">
             <div class="ng-card-hd">
               <span class="ng-card-icon">${getWesternSvgIcon('geometry', 20)}</span>
-              <b>4. 13 大大师与决策工具</b>
+              <b>5. 工具与全屏日历模式</b>
             </div>
-            <p>涵盖塔罗大师（5大实战牌阵3D翻牌）、人格大师（MBTI 16型与成熟度）、事业大师、择日助手、合盘助手、生肖助手、今日日签与答案之书。</p>
-          </div>
-
-          <div class="ng-card">
-            <div class="ng-card-hd">
-              <span class="ng-card-icon">${getWesternSvgIcon('sparkle', 20)}</span>
-              <b>5. 命盘档案与隐私</b>
-            </div>
-            <p>命盘档案本地保存、JSON 导出导入；所有数据只存在这台设备上，不上传任何服务器。自进化记忆可随时关闭、导出或清空。</p>
+            <p>底部「工具」汇聚塔罗、MBTI、事业测评、择日、起名、摇签、答案之书与 PDF 导出；点击首页或顶栏右上角日历按钮，还可随时进入全屏流日日历记录心情与待办。</p>
           </div>
         </div>
 
         <div class="ng-section-hero">
-          <div class="ng-kicker">${getWesternSvgIcon('sparkle', 14)} V5.0 BETA 1 新特性</div>
-          <h3 class="ng-title">3D 星象剧场 · 全新西方体系</h3>
-          <p class="ng-desc">切换到「西方星相」体系即可进入 3D 星象剧场：命盘页是可拖拽旋转、滚轮缩放的金色罗盘；运势页是实时黄道天球；关系页的灵数粒子云会把你的生命灵数从星尘中汇聚成形。十二星座配图采用真实星座星表绘制。</p>
+          <div class="ng-kicker">${getWesternSvgIcon('star', 14)} 30 秒上手路径</div>
+          <h3 class="ng-title">填一次信息 → 浏览全景报告 → 按需深挖</h3>
+          <p class="ng-desc">1）首页点击「输入信息」填入公历生日、时间与出生地（可开启真太阳时校准）；2）先在「报告」浏览整体画像，再通过底部「命理 / 星相 / 工具」与中央「问问大师」深入探索；3）所有档案与记录仅存本机，可随时在菜单中备份导出。</p>
         </div>
       `;
       break;
 
-    case 'eastern': // Tab 2: 东方八字怎么看？
+    case 'eastern':
       H = `
         <div class="ng-section-hero">
           <div class="ng-kicker">${getWesternSvgIcon('astrolabe', 14)} 东方命理极速指南</div>
-          <h3 class="ng-title">四步极速读懂你的四柱八字命盘</h3>
-          <p class="ng-desc">八字不是神秘莫测的天书，而是用古代干支历法记录的宇宙能量场坐标。按照以下四步，任何人都能轻松读懂自己的命盘！</p>
+          <h3 class="ng-title">四步读懂你的四柱八字与大运节奏</h3>
+          <p class="ng-desc">进入底部「命理」TAB，通过顶栏胶囊依次查看「命盘」「运势」「关系」，按以下四步即可快速抓住核心脉络。</p>
         </div>
 
         <div class="ng-steps-flow">
           <div class="ng-step-card">
             <div class="step-num">01</div>
             <div class="step-content">
-              <h4>第 1 步：认清你的「日主元神」（我是谁？）</h4>
-              <p>八字排盘中，<b>日柱的天干（日主）</b>代表你本人。比如「甲木」如参天大树正直有担当，「丙火」如太阳热情耀眼，「辛金」如珠玉精致追求品质，「癸水」如雨露洞察敏锐。这是你最底层的性格内核。</p>
+              <h4>第 1 步：认清「日主元神」（我是谁）</h4>
+              <p>四柱八字中，<b>日柱的天干（日主）</b>代表你本人的底层气质。例如「甲木」重担当与生长，「丙火」热情外放，「辛金」细腻重质感，「癸水」敏锐善察。先认识日主，就读懂了整张盘的起点。</p>
             </div>
           </div>
 
           <div class="ng-step-card">
             <div class="step-num">02</div>
             <div class="step-content">
-              <h4>第 2 步：查看「五行能量占比」与「喜用神」</h4>
-              <p>五行（木火土金水）不是缺什么就盲目补什么，而是看<b>日主的强弱与平衡</b>：身旺需要克泄耗（展现价值），身弱需要印比生扶（休养沉淀）。<b>用神/喜神</b>就是帮助你命局达到最高效率的平衡支点。</p>
+              <h4>第 2 步：看懂「五行平衡」与「喜用神」</h4>
+              <p>五行（木火土金水）并非缺什么就盲目补什么，而是看<b>日主强弱与全局流通</b>：偏强宜疏泄克耗以释放能量，偏弱宜生扶涵养以积蓄底气。<b>喜用神</b>即最能帮命局进入高效平衡状态的调节支点。</p>
             </div>
           </div>
 
           <div class="ng-step-card">
             <div class="step-num">03</div>
             <div class="step-content">
-              <h4>第 3 步：观察「十年大运」与「流年时空节奏」</h4>
-              <p>命是车，运是路。大运每十年一换，代表人生不同阶段的主要课题；流年（如今年甲辰/乙巳）代表当年的外部机遇与挑战。逢冲代表变动破局，逢合代表合作联结，顺势而为方能事半功倍。</p>
+              <h4>第 3 步：切换顶栏「运势」，观察大运与流年</h4>
+              <p>命是底盘，运是路况。十年大运决定阶段主题，流年与流月标示当下的窗口期与波动点；逢冲宜主动求变、留出余量，逢合宜推进合作与联结。</p>
             </div>
           </div>
 
           <div class="ng-step-card">
             <div class="step-num">04</div>
             <div class="step-content">
-              <h4>第 4 步：结合「十神心智」把倾向落到现实行动</h4>
-              <p>正官代表自律规则，七杀代表魄力突破，正偏财代表资源掌控，食伤代表灵感表达，印星代表学习厚积。看清自己的十神结构，扬长避短，把选择落到当下具体的行动中。</p>
+              <h4>第 4 步：结合「十神」与「关系」落回现实行动</h4>
+              <p>正官重规则、七杀重突破、财星重资源、食伤重表达、印星重沉淀。在顶栏切至「关系」还可进行双人合盘，看清彼此相处模式与沟通边界。</p>
             </div>
           </div>
         </div>
       `;
       break;
 
-    case 'western': // Tab 3: 西方星相怎么看？
+    case 'western':
       H = `
         <div class="ng-section-hero">
-          <div class="ng-kicker">${getWesternSvgIcon('sun', 14)} 西方占星与灵数指南</div>
-          <h3 class="ng-title">占星盘 · 三核本我 · 相位与生命灵数解析法</h3>
-          <p class="ng-desc">西方现代心理占星学将星盘视为个人心灵的无意识投射地图，生命灵数则是毕达哥拉斯数理哲学的灵魂密码。</p>
+          <div class="ng-kicker">${getWesternSvgIcon('sun', 14)} 西方星相与灵数指南</div>
+          <h3 class="ng-title">占星术 · 星座全览 · 生命灵数三维读盘</h3>
+          <p class="ng-desc">进入底部「星相」TAB，顶栏胶囊提供「占星术」「星座全览」「生命灵术」三个分区，结合 3D 星象剧场与星盘徽章直观呈现。</p>
         </div>
 
         <div class="ng-steps-flow">
           <div class="ng-step-card">
             <div class="step-num">01</div>
             <div class="step-content">
-              <h4>核心三核交汇：太阳、月亮与上升点 (The Big Three)</h4>
+              <h4>占星术 · 太阳、月亮与上升三核 (Big Three)</h4>
               <p>
-                <b>太阳星座</b>：你的核心英雄之旅与意志驱动（想成为谁）；<br>
-                <b>月亮星座</b>：你的潜意识、安全感源泉与真实情绪需求；<br>
-                <b>上升星座 (ASC)</b>：你呈现给世界的社交面具与应对外界的第一反应。
+                <b>太阳星座</b>：核心意志、价值追求与自我实现方向；<br>
+                <b>月亮星座</b>：内在情绪机制、安全感来源与亲密需求；<br>
+                <b>上升星座 (ASC)</b>：对外呈现的第一印象与处事风格。
               </p>
             </div>
           </div>
@@ -232,61 +220,58 @@ function renderNoviceGuideTabContent(tabKey) {
           <div class="ng-step-card">
             <div class="step-num">02</div>
             <div class="step-content">
-              <h4>十大行星与后天十二宫位领域</h4>
-              <p>行星是「能量演员」（水星管思维、金星管情感审美、火星管行动斗志、木星管幸运扩张、土星管自律磨砺），宫位是「人生舞台」（第1宫自我、第2宫财帛、第7宫伴侣、第10宫事业官禄）。</p>
+              <h4>四象元素、十大星曜与几何相位</h4>
+              <p>火、土、风、水四象勾勒你的直觉与行动底色；十大星曜落入十二宫位对应不同人生舞台。<b>三分相 (120°) / 六分相 (60°)</b> 代表顺畅天赋，<b>四分相 (90°) / 对分相 (180°)</b> 代表带来成长张力的突破口。</p>
             </div>
           </div>
 
           <div class="ng-step-card">
             <div class="step-num">03</div>
             <div class="step-content">
-              <h4>神圣几何相位能量网络 (Aspects)</h4>
-              <p>
-                <b>三分相 (120°) / 六分相 (60°)</b>：天生顺畅流动的和谐能量与天赋；<br>
-                <b>四分相 (90°) / 对分相 (180°)</b>：充满张力与挑战的能量，是逼迫你走出舒适圈实现人生跃迁的关键燃料。
-              </p>
+              <h4>星座全览 · 真实星表与黄道天球</h4>
+              <p>切至顶栏「星座全览」，可浏览基于真实恒星坐标绘制的十二星座星图，查看各星座元素属性、守护星、能量共振与配对参考。</p>
             </div>
           </div>
 
           <div class="ng-step-card">
             <div class="step-num">04</div>
             <div class="step-content">
-              <h4>毕达哥拉斯生命灵数与 9 年周期</h4>
-              <p>通过出生日期非零数字累加化简得出<b>核心主命数 (Life Path 1~9 及卓越数 11/22/33)</b>，并在 3x3 九宫矩阵中诊断优势天赋连线，结合当前 9 年个人流年周期找到年度发力焦点。</p>
+              <h4>生命灵术 · 主命数与 9 年周期</h4>
+              <p>切至顶栏「生命灵术」，依据阳历生日推算主命数（1–9 及卓越数 11/22/33）与 3×3 灵数九宫连线，并结合 9 年个人流年周期把握年度发力重点。</p>
             </div>
           </div>
 
           <div class="ng-step-card">
             <div class="step-num">05</div>
             <div class="step-content">
-              <h4>在 3D 星象剧场里读懂星盘</h4>
-              <p>命盘页的金色罗盘把十大星曜按真实落座角度排上黄道环，连线即几何相位；<b>按住拖拽旋转视角、滚轮缩放距离</b>。运势页的天球展示行星实时轨道，关系页的灵数粒子云会把你的生命灵数从星尘中汇聚成形。</p>
+              <h4>互动 3D 星象剧场</h4>
+              <p>在星相各分区顶部的 3D 画布中，可<b>按住拖拽旋转视角、滚轮缩放距离</b>，从立体维度欣赏金色占星罗盘、实时黄道天球与星尘灵数粒子云。</p>
             </div>
           </div>
         </div>
       `;
       break;
 
-    case 'glossary': // Tab 4: 核心术语词典
+    case 'glossary':
       const terms = [
-        { name: '日主 / 元神', sys: '东方', desc: '八字日柱的天干，代表命主本人的核心本质与五行元神。' },
-        { name: '四柱八字', sys: '东方', desc: '出生的年柱、月柱、日柱、时柱，每柱一天干一地支，共八个字。' },
-        { name: '十神', sys: '东方', desc: '根据日主与其他干支五行生克关系推导出的十种人生角色（比肩、劫财、食神、伤官、偏财、正财、七杀、正官、偏印、正印）。' },
-        { name: '喜用神', sys: '东方', desc: '命局中最需要用来平衡五行强弱、通关调候的关键能量。' },
-        { name: '神煞', sys: '东方', desc: '干支特定组合形成的特殊能量符号，如天乙贵人（逢凶化吉）、文昌（才思学识）、驿马（变动迁移）、桃花（人缘吸引）。' },
-        { name: '大运与流年', sys: '东方', desc: '大运主管十年阶段运势主线，流年（太岁）主管当年的具体吉凶契机。' },
-        { name: '上升星座 (ASC)', sys: '西方', desc: '出生那一刻东方地平线升起的星座，代表你的外在人格面具与行事风度。' },
-        { name: '天顶 (MC)', sys: '西方', desc: '星盘最高点（第十宫始点），代表你在社会上的最高成就、职业形象与社会声誉。' },
-        { name: '相位 (Aspects)', sys: '西方', desc: '星盘中行星之间形成的特定几何角度（0°合相、60°六分、90°四分、120°三分、180°对分）。' },
-        { name: '生命主命数', sys: '西方', desc: '毕达哥拉斯体系中阳历生日全部数字连续相加归约至单数字（或卓越数11/22/33），代表一生的核心使命原型。' },
-        { name: '真太阳时', sys: '通识', desc: '根据出生地地理经度将北京时间（东经120°）校正为当地真实的太阳时角，确保时辰干支绝对精准。' }
+        { name: '日主 / 元神', sys: '东方', desc: '八字日柱的天干，代表命主本人的核心特质与五行属性。' },
+        { name: '四柱八字', sys: '东方', desc: '按出生年、月、日、时排出的四组天干地支，合称八字。' },
+        { name: '十神', sys: '东方', desc: '由日主与其他干支生克关系衍生的十种心理与社会角色（比劫、食伤、财星、官杀、印星）。' },
+        { name: '喜用神', sys: '东方', desc: '命局中最利于平衡五行强弱、疏通气流的关键调节能量。' },
+        { name: '大运与流年', sys: '东方', desc: '大运主管十年阶段主线，流年与流日反映当年、当日的外部节律与互动。' },
+        { name: '上升星座 (ASC)', sys: '西方', desc: '出生时刻东方地平线升起的星座，代表外在风度与进入新环境的第一反应。' },
+        { name: '天顶 (MC)', sys: '西方', desc: '星盘最高点（第十宫始点），象征事业方向、社会角色与长期抱负。' },
+        { name: '相位 (Aspects)', sys: '西方', desc: '行星之间形成的几何夹角（合相 0°、六分 60°、四分 90°、三分 120°、对分 180°）。' },
+        { name: '生命主命数', sys: '西方', desc: '阳历出生日期数字累加归约所得的核心原型数（1–9 或 11/22/33）。' },
+        { name: '真太阳时', sys: '通识', desc: '按出生地实际地理经度校正北京时间，提升时辰干支与上升星座的计算精度。' },
+        { name: '日历流日能量', sys: '通识', desc: '将当日干支与个人命盘用神交叉演算，在日历模式中展示每日节奏基调与宜忌提示。' }
       ];
 
       H = `
         <div class="ng-section-hero">
           <div class="ng-kicker">${getWesternSvgIcon('book', 14)} 命理与星相速查通识</div>
-          <h3 class="ng-title">核心专业术语权威通俗词典</h3>
-          <p class="ng-desc">告别晦涩难懂的玄学黑话，用清晰现代的语言理解每个专业概念的真实内涵。</p>
+          <h3 class="ng-title">核心专业术语通俗词典</h3>
+          <p class="ng-desc">用清晰、现代的语言拆解常见术语；在报告正文中也可以随时选中术语查看即时释义。</p>
         </div>
 
         <div class="ng-glossary-grid">
@@ -303,36 +288,36 @@ function renderNoviceGuideTabContent(tabKey) {
       `;
       break;
 
-    case 'faq': // Tab 5: 常见疑问 FAQ
+    case 'faq':
     default:
       const faqs = [
         {
-          q: '1. 出生具体时辰记不清怎么办？',
-          a: '若不知道出生时辰，可在表单中选择「时辰不详」，系统将自动降级为精准的三柱（年月日）排盘模式，日主、月令、五行主气及生命灵数依然完全可用；若知道大约时辰，开启「真太阳时」校正经度误差即可。'
+          q: '1. 记不清具体出生时间怎么办？',
+          a: '如果只记得大概时段，可填入接近时间并按出生地开启「真太阳时」；如果完全不确定，仍可先查看日柱、五行主气、太阳星座与生命灵数等不依赖时辰的核心维度。'
         },
         {
-          q: '2. 测算结果中看到挑战、冲克或短板该怎么面对？',
-          a: '问问大师坚决摒弃任何恐吓性断言。命盘揭示的是能量倾向而非宿命枷锁。所谓相冲代表变革契机，所谓短板代表成长方向。看清能量流向，正是你主动调整节奏、实现人生破局的最好起点。'
+          q: '2. 看到命盘中的「冲克」「四分相」或低分年份需要焦虑吗？',
+          a: '完全不必。问问大师拒绝恐吓式断言——冲克与张力相位往往对应调整结构、跳出惯性的契机。把波动看作提前规划缓冲与节奏的提醒，才是理性使用的方式。'
         },
         {
-          q: '3. 东方八字与西方星相哪一套体系更准？',
-          a: '两者是不同文明观照自我的两面镜子：东方命理长于时空节律（大运流年太岁）、五行生克与社会关系角色；西方占星长于深层心理动机、潜意识需求与个人天赋投射。结合参看，能获得最立体的全息视角。'
+          q: '3. 东方命理与西方星相该怎么配合看？',
+          a: '东方体系擅长刻画时间节律（大运、流年、流日）与现实角色分工；西方体系擅长描摹心理动机、情感需求与内在张力。通过底部「命理」与「星相」对照阅读，视角会更立体。'
         },
         {
-          q: '4. AI「问问大师」是如何生成建议的？会泄露我的生日隐私吗？',
-          a: 'AI 问问大师完全基于结构化命盘依据进行实时推演，全流程经过严格的隐私脱敏过滤，绝不会在外部提示词中泄露你的具体出生年月日等敏感隐私数据，你可以放心向大师咨询任何具体困扰。'
+          q: '4. 日历模式需要排盘才能用吗？',
+          a: '不需要。未排盘时可直接当作纯干支日历使用，查看法定节假日并记录每日心情与待办；随时点击日历顶部「填写信息」提交后，会自动叠加你的个人流日能量与建议。'
         },
         {
-          q: '5. 娱乐选号与纯工具会调用外部 AI 产生消耗吗？',
-          a: '双色球/大乐透娱乐选号为纯本地离线真随机算法，明确不挂载 AI 功能，零外部消耗且完全保护用户纯粹娱乐体验。'
+          q: '5. 我的生日档案、待办和 AI 对话会被上传保存吗？',
+          a: '所有出生档案、日历心情、待办清单与本地自进化记忆均只保存在你的当前设备浏览器中，支持 JSON 导出与一键清空。仅在主动使用在线 AI 对话时发送脱敏后的命盘结构摘要，且可随时切换离线模式。'
         }
       ];
 
       H = `
         <div class="ng-section-hero">
-          <div class="ng-kicker">${getWesternSvgIcon('idea', 14)} 新手解惑与避坑指南</div>
-          <h3 class="ng-title">新手最常问的 5 个关键问题</h3>
-          <p class="ng-desc">帮助你建立健康的认知心智模型，科学、理性、清醒地使用命理与决策工具。</p>
+          <div class="ng-kicker">${getWesternSvgIcon('idea', 14)} 新手解惑与理性认知</div>
+          <h3 class="ng-title">最常问的 5 个问题</h3>
+          <p class="ng-desc">帮助你用更清醒、从容的心态理解报告、日历与 AI 建议。</p>
         </div>
 
         <div class="ng-faq-list">
@@ -351,9 +336,6 @@ function renderNoviceGuideTabContent(tabKey) {
   container.scrollTop = 0;
 }
 
-/* ============================================================
-   初始化全局快捷事件绑定
-   ============================================================ */
 export function initGlobalNoviceGuide() {
   if (typeof window === 'undefined') return;
   window.openNoviceGuide = openNoviceGuide;
@@ -361,7 +343,6 @@ export function initGlobalNoviceGuide() {
   window.switchNoviceGuideTab = switchNoviceGuideTab;
 }
 
-// 保持与旧接口兼容
 export function initOnboarding() {
   initGlobalNoviceGuide();
 }
